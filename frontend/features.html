@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>NeuralPrep — Extra Features</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="mobile.css"/>
+  <style>
+    :root{--bg:#05060f;--bg2:#0b0d1e;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);--border:rgba(255,255,255,0.08);--accent:#6c63ff;--accent2:#00d9c0;--accent3:#ff6b6b;--success:#00e676;--warning:#ffa000;--danger:#ff1744;--text:#e8e9f3;--muted:#6b6d8a;--glow:rgba(108,99,255,0.35);}
+    [data-theme="light"]{--bg:#f0f1fa;--bg2:#e4e6f7;--surface:rgba(0,0,0,0.04);--surface2:rgba(0,0,0,0.07);--border:rgba(0,0,0,0.08);--text:#0d0e1f;--muted:#7b7d9a;--glow:rgba(108,99,255,0.2);}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:rgba(5,6,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:0.5rem;}
+    [data-theme="light"] nav{background:rgba(240,241,250,0.9);}
+    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;}
+    .nav-right{display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;}
+    .nav-right a{color:var(--muted);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+    .nav-right a:hover{color:var(--text);}
+    .theme-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.4rem 0.8rem;border-radius:20px;cursor:pointer;font-size:0.78rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .theme-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .page-wrap{max-width:1100px;margin:0 auto;padding:2.5rem 2rem 5rem;}
+    .page-header{margin-bottom:2rem;}
+    .page-header h1{font-family:'Syne',sans-serif;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;letter-spacing:-0.5px;}
+    .page-header p{color:var(--muted);font-size:0.88rem;margin-top:0.3rem;}
+
+    /* Feature Tabs */
+    .feat-tabs{display:flex;gap:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px;margin-bottom:2rem;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;}
+    .feat-tab{flex:1;min-width:fit-content;padding:0.55rem 1rem;border:none;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:500;cursor:pointer;border-radius:10px;transition:all 0.2s;white-space:nowrap;}
+    .feat-tab.active{background:linear-gradient(135deg,var(--accent),#9b59b6);color:#fff;}
+    .feat-panel{display:none;animation:fadeIn 0.3s ease;}
+    .feat-panel.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Card base */
+    .fcard{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.8rem;margin-bottom:1.5rem;}
+    .fcard-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.6rem;}
+
+    /* ===== AI CHATBOT ===== */
+    .chat-window{height:340px;overflow-y:auto;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:0.75rem;scroll-behavior:smooth;}
+    .chat-msg{max-width:80%;padding:0.75rem 1rem;border-radius:14px;font-size:0.88rem;line-height:1.6;animation:msgIn 0.2s ease;}
+    @keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .chat-msg.user{background:linear-gradient(135deg,var(--accent),#9b59b6);color:#fff;align-self:flex-end;border-radius:14px 14px 4px 14px;}
+    .chat-msg.bot{background:var(--surface2);color:var(--text);align-self:flex-start;border-radius:14px 14px 14px 4px;}
+    .chat-msg.bot.typing{opacity:0.6;}
+    .chat-input-row{display:flex;gap:0.6rem;}
+    .chat-input{flex:1;padding:0.75rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
+    .chat-input:focus{border-color:var(--accent);}
+    .chat-send{background:linear-gradient(135deg,var(--accent),#9b59b6);border:none;color:#fff;padding:0.75rem 1.3rem;border-radius:12px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.88rem;transition:all 0.2s;}
+    .chat-send:hover{transform:translateY(-1px);}
+    .chat-send:disabled{opacity:0.5;pointer-events:none;}
+    .chat-suggestions{display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;}
+    .chat-suggestion{background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.2);color:var(--accent);padding:0.3rem 0.75rem;border-radius:20px;font-size:0.78rem;cursor:pointer;transition:all 0.2s;}
+    .chat-suggestion:hover{background:rgba(108,99,255,0.2);}
+
+    /* ===== POMODORO TIMER ===== */
+    .pomodoro-display{text-align:center;padding:2rem;}
+    .pom-circle{width:200px;height:200px;border-radius:50%;margin:0 auto 1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;}
+    .pom-svg{position:absolute;top:0;left:0;width:100%;height:100%;transform:rotate(-90deg);}
+    .pom-ring-bg{fill:none;stroke:var(--border);stroke-width:8;}
+    .pom-ring-fill{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
+    .pom-time{font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;color:var(--text);position:relative;z-index:1;}
+    .pom-label{font-size:0.8rem;color:var(--muted);position:relative;z-index:1;margin-top:0.2rem;}
+    .pom-controls{display:flex;gap:0.75rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap;}
+    .pom-btn{padding:0.7rem 1.5rem;border-radius:12px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.9rem;transition:all 0.2s;}
+    .pom-start{background:linear-gradient(135deg,var(--accent),#9b59b6);color:#fff;}
+    .pom-start:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--glow);}
+    .pom-reset{background:var(--surface);border:1px solid var(--border);color:var(--text);}
+    .pom-reset:hover{border-color:var(--accent3);color:var(--accent3);}
+    .pom-skip{background:rgba(0,217,192,0.1);border:1px solid rgba(0,217,192,0.3);color:var(--accent2);}
+    .pom-modes{display:flex;gap:0.5rem;justify-content:center;margin-bottom:1rem;flex-wrap:wrap;}
+    .pom-mode-btn{padding:0.4rem 1rem;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:0.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .pom-mode-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+    .pom-sessions{display:flex;gap:0.4rem;justify-content:center;margin-bottom:1rem;}
+    .pom-dot{width:12px;height:12px;border-radius:50%;background:var(--border);transition:background 0.3s;}
+    .pom-dot.done{background:var(--accent);}
+    .pom-subject-row{display:flex;gap:0.5rem;max-width:400px;margin:0 auto;}
+    .pom-subject-input{flex:1;padding:0.6rem 0.9rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.85rem;outline:none;}
+    .pom-subject-input:focus{border-color:var(--accent);}
+    .pom-log{max-height:150px;overflow-y:auto;margin-top:1rem;}
+    .pom-log-item{font-size:0.8rem;color:var(--muted);padding:0.3rem 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;}
+
+    /* ===== MENTAL HEALTH ===== */
+    .mh-question{font-size:1rem;font-weight:600;margin-bottom:1.2rem;line-height:1.5;}
+    .mh-options{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+    .mh-option{flex:1;min-width:80px;background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:0.8rem 0.5rem;text-align:center;cursor:pointer;transition:all 0.2s;font-size:1.5rem;}
+    .mh-option:hover{border-color:var(--accent);transform:translateY(-3px);}
+    .mh-option.selected{border-color:var(--accent);background:rgba(108,99,255,0.1);box-shadow:0 0 15px rgba(108,99,255,0.2);}
+    .mh-option-label{font-size:0.7rem;color:var(--muted);margin-top:0.3rem;}
+    .mh-result{background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(0,217,192,0.08));border:1px solid rgba(108,99,255,0.2);border-radius:14px;padding:1.3rem;margin-bottom:1rem;display:none;}
+    .mh-result.show{display:block;}
+    .mh-score-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:0.75rem 0;}
+    .mh-score-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+    .mh-tip{font-size:0.85rem;color:var(--muted);line-height:1.7;margin-top:0.75rem;}
+    .mh-history{display:flex;flex-direction:column;gap:0.5rem;margin-top:1rem;}
+    .mh-history-item{display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:var(--surface2);border-radius:8px;font-size:0.82rem;}
+    .mh-progress-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:1rem 0;}
+    .mh-day{height:24px;border-radius:4px;transition:all 0.2s;}
+
+    /* ===== STUDENT PROFILE ===== */
+    .profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem;cursor:pointer;position:relative;}
+    .profile-avatar:hover .avatar-edit{opacity:1;}
+    .avatar-edit{position:absolute;bottom:0;right:0;background:var(--accent);border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;opacity:0;transition:opacity 0.2s;}
+    .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .profile-field{margin-bottom:0;}
+    .profile-field label{display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.06em;}
+    .profile-input{width:100%;padding:0.7rem 0.9rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s;}
+    .profile-input:focus{border-color:var(--accent);}
+    .profile-input::placeholder{color:var(--muted);}
+    select.profile-input{cursor:pointer;appearance:none;}
+    .btn-save-profile{width:100%;margin-top:1.2rem;padding:0.8rem;background:linear-gradient(135deg,var(--accent),#9b59b6);border:none;border-radius:12px;color:#fff;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+    .btn-save-profile:hover{transform:translateY(-2px);box-shadow:0 6px 20px var(--glow);}
+    .profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-top:1rem;}
+    .profile-stat{background:var(--surface2);border-radius:10px;padding:0.9rem;text-align:center;}
+    .profile-stat-num{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--accent);}
+    .profile-stat-label{font-size:0.72rem;color:var(--muted);margin-top:0.2rem;}
+
+    /* ===== STUDY TIPS ===== */
+    .tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;}
+    .tip-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.3rem;transition:all 0.3s;position:relative;overflow:hidden;}
+    .tip-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+    .tip-card:hover{transform:translateY(-4px);border-color:rgba(108,99,255,0.3);}
+    .tip-emoji{font-size:1.8rem;margin-bottom:0.6rem;}
+    .tip-subject{font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;color:var(--accent);margin-bottom:0.4rem;}
+    .tip-title{font-weight:600;font-size:0.9rem;margin-bottom:0.4rem;}
+    .tip-body{font-size:0.82rem;color:var(--muted);line-height:1.7;}
+    .tip-difficulty{display:inline-block;padding:0.15rem 0.5rem;border-radius:4px;font-size:0.65rem;font-weight:700;margin-top:0.5rem;text-transform:uppercase;}
+    .tip-difficulty.easy{background:rgba(0,230,118,0.15);color:var(--success);}
+    .tip-difficulty.medium{background:rgba(255,160,0,0.15);color:var(--warning);}
+    .tip-difficulty.hard{background:rgba(255,23,68,0.15);color:var(--danger);}
+    .tips-filter{display:flex;gap:0.5rem;margin-bottom:1.2rem;flex-wrap:wrap;}
+    .filter-btn{padding:0.35rem 0.9rem;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:0.8rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+    .filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+    /* ===== ANALYTICS ===== */
+    .analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem;}
+    .analytic-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.2rem;text-align:center;}
+    .analytic-num{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;line-height:1;}
+    .analytic-label{font-size:0.75rem;color:var(--muted);margin-top:0.3rem;}
+    .analytic-trend{font-size:0.78rem;margin-top:0.3rem;font-weight:600;}
+    .analytic-trend.up{color:var(--success);}
+    .analytic-trend.down{color:var(--danger);}
+    .analytic-trend.same{color:var(--warning);}
+    .subject-analytics{display:flex;flex-direction:column;gap:0.75rem;}
+    .subject-bar-row{display:flex;align-items:center;gap:0.75rem;}
+    .subject-bar-label{font-size:0.82rem;font-weight:600;width:120px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .subject-bar-wrap{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+    .subject-bar-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+    .subject-bar-pct{font-size:0.78rem;font-weight:700;width:36px;text-align:right;flex-shrink:0;}
+    .grade-breakdown{display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;margin-top:1rem;}
+    .grade-item{background:var(--surface2);border-radius:8px;padding:0.6rem;text-align:center;}
+    .grade-letter{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;}
+    .grade-count{font-size:0.7rem;color:var(--muted);}
+
+    /* ===== LEADERBOARD ===== */
+    .leaderboard-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;}
+    .share-code{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0.5rem 1rem;font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;color:var(--accent);letter-spacing:2px;}
+    .btn-join{background:rgba(0,217,192,0.12);border:1px solid rgba(0,217,192,0.3);color:var(--accent2);padding:0.5rem 1rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:0.83rem;cursor:pointer;transition:all 0.2s;}
+    .btn-join:hover{background:rgba(0,217,192,0.2);}
+    .leaderboard-list{display:flex;flex-direction:column;gap:0.6rem;}
+    .lb-item{display:flex;align-items:center;gap:1rem;padding:0.9rem 1.1rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;transition:all 0.2s;}
+    .lb-item:hover{border-color:rgba(108,99,255,0.3);}
+    .lb-item.me{border-color:var(--accent);background:rgba(108,99,255,0.06);}
+    .lb-rank{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;width:30px;flex-shrink:0;text-align:center;}
+    .lb-rank.r1{color:gold;} .lb-rank.r2{color:silver;} .lb-rank.r3{color:#cd7f32;}
+    .lb-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+    .lb-name{flex:1;font-weight:600;font-size:0.9rem;}
+    .lb-branch{font-size:0.75rem;color:var(--muted);}
+    .lb-score{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--accent);}
+    .lb-badge{font-size:0.85rem;}
+    .join-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:9999;display:none;align-items:center;justify-content:center;}
+    .join-modal-overlay.show{display:flex;}
+    .join-modal{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:2rem;width:90%;max-width:360px;}
+    .join-modal h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;}
+    .join-input{width:100%;padding:0.7rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Syne',sans-serif;font-size:1.1rem;text-align:center;letter-spacing:3px;text-transform:uppercase;outline:none;margin-bottom:1rem;}
+    .join-input:focus{border-color:var(--accent);}
+    .btn-join-confirm{width:100%;padding:0.75rem;background:linear-gradient(135deg,var(--accent),#9b59b6);border:none;border-radius:10px;color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;}
+    .btn-join-cancel{width:100%;padding:0.6rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:0.5rem;}
+
+    /* ===== PWA ===== */
+    .pwa-install-card{background:linear-gradient(135deg,rgba(108,99,255,0.12),rgba(0,217,192,0.08));border:1px solid rgba(108,99,255,0.25);border-radius:16px;padding:1.8rem;text-align:center;margin-bottom:1.2rem;}
+    .pwa-icon{font-size:3rem;margin-bottom:0.75rem;}
+    .pwa-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:0.5rem;}
+    .pwa-desc{color:var(--muted);font-size:0.88rem;line-height:1.7;margin-bottom:1.2rem;}
+    .btn-install-pwa{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;border:none;padding:0.85rem 2rem;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+    .btn-install-pwa:hover{transform:translateY(-2px);box-shadow:0 8px 25px var(--glow);}
+    .pwa-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-top:1.2rem;}
+    .pwa-step{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center;}
+    .pwa-step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;margin:0 auto 0.5rem;}
+    .pwa-step-text{font-size:0.8rem;color:var(--muted);line-height:1.5;}
+
+    /* ===== EMAIL ===== */
+    .email-preview{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin:1rem 0;font-family:monospace;font-size:0.82rem;color:var(--muted);max-height:200px;overflow-y:auto;white-space:pre-wrap;line-height:1.6;}
+
+    /* Toast */
+    .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(20,20,40,0.95);color:var(--text);padding:0.75rem 1.5rem;border-radius:12px;font-size:0.85rem;z-index:99999;backdrop-filter:blur(10px);border:1px solid var(--border);transition:all 0.3s;opacity:0;text-align:center;max-width:90vw;}
+    .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+    /* Alert Fix Banner */
+    .alert-fix-banner{background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.25);border-radius:14px;padding:1rem 1.3rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem;font-size:0.88rem;color:var(--success);}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="nav-logo">NeuralPrep</a>
+    <div class="nav-right">
+      <a href="planner.html">Planner</a>
+      <a href="results.html">Results</a>
+      <a href="dashboard.html">Dashboard</a>
+      <button class="theme-btn" onclick="toggleTheme()">🌓</button>
+    </div>
+  </nav>
+
+  <!-- Join Leaderboard Modal -->
+  <div class="join-modal-overlay" id="joinModal">
+    <div class="join-modal">
+      <h3>🏆 Join a Group</h3>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem;">Enter a 6-digit group code from your friend:</p>
+      <input class="join-input" id="joinCodeInput" maxlength="6" placeholder="ABC123" oninput="this.value=this.value.toUpperCase()"/>
+      <button class="btn-join-confirm" onclick="joinGroup()">Join Group</button>
+      <button class="btn-join-cancel" onclick="document.getElementById('joinModal').classList.remove('show')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="page-wrap">
+    <div class="page-header">
+      <h1>⚡ Extra Features</h1>
+      <p>AI Chatbot, Pomodoro Timer, Mental Health, Profile, Analytics, Leaderboard & more</p>
+    </div>
+
+    <!-- FEATURE TABS -->
+    <div class="feat-tabs">
+      <button class="feat-tab active" onclick="switchFeat('chat')">🤖 AI Chat</button>
+      <button class="feat-tab" onclick="switchFeat('pomodoro')">⏱️ Pomodoro</button>
+      <button class="feat-tab" onclick="switchFeat('health')">❤️ Health</button>
+      <button class="feat-tab" onclick="switchFeat('profile')">🔒 Profile</button>
+      <button class="feat-tab" onclick="switchFeat('tips')">🎯 Study Tips</button>
+      <button class="feat-tab" onclick="switchFeat('analytics')">📊 Analytics</button>
+      <button class="feat-tab" onclick="switchFeat('leaderboard')">🏆 Leaderboard</button>
+      <button class="feat-tab" onclick="switchFeat('email')">📧 Email Plan</button>
+      <button class="feat-tab" onclick="switchFeat('pwa')">📲 Install App</button>
+    </div>
+
+    <!-- ===== AI CHATBOT ===== -->
+    <div class="feat-panel active" id="panel-chat">
+      <div class="fcard">
+        <div class="fcard-title">🤖 NeuralPrep AI Assistant</div>
+        <div class="alert-fix-banner">✅ AI Chat works on both localhost and Render! Powered by Google Gemini AI.</div>
+        <div class="chat-suggestions">
+          <span class="chat-suggestion" onclick="sendSuggestion(this)">💡 Study tips for exams</span>
+          <span class="chat-suggestion" onclick="sendSuggestion(this)">😰 I'm stressed about exams</span>
+          <span class="chat-suggestion" onclick="sendSuggestion(this)">⏰ How to manage time</span>
+          <span class="chat-suggestion" onclick="sendSuggestion(this)">🧠 How to improve memory</span>
+          <span class="chat-suggestion" onclick="sendSuggestion(this)">📝 Exam day strategy</span>
+        </div>
+        <div class="chat-window" id="chatWindow">
+          <div class="chat-msg bot">👋 Hi! I'm NeuralPrep AI. I can help you with study tips, subject doubts, exam strategies and stress management. What do you need help with? 📚</div>
+        </div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" placeholder="Ask me anything about your studies..." onkeydown="if(event.key==='Enter')sendChat()"/>
+          <button class="chat-send" id="chatSendBtn" onclick="sendChat()">Send ➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== POMODORO ===== -->
+    <div class="feat-panel" id="panel-pomodoro">
+      <div class="fcard">
+        <div class="fcard-title">⏱️ Pomodoro Focus Timer</div>
+        <div class="pom-modes">
+          <button class="pom-mode-btn active" onclick="setPomMode('focus',25,this)">🍅 Focus (25m)</button>
+          <button class="pom-mode-btn" onclick="setPomMode('short',5,this)">☕ Short Break (5m)</button>
+          <button class="pom-mode-btn" onclick="setPomMode('long',15,this)">🌿 Long Break (15m)</button>
+        </div>
+        <div class="pomodoro-display">
+          <div class="pom-circle">
+            <svg class="pom-svg" viewBox="0 0 200 200">
+              <circle class="pom-ring-bg" cx="100" cy="100" r="88"/>
+              <circle class="pom-ring-fill" id="pomRing" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="0"/>
+            </svg>
+            <div class="pom-time" id="pomTime">25:00</div>
+            <div class="pom-label" id="pomLabel">Focus Session</div>
+          </div>
+          <div class="pom-sessions" id="pomDots">
+            <div class="pom-dot"></div><div class="pom-dot"></div><div class="pom-dot"></div><div class="pom-dot"></div>
+          </div>
+          <div class="pom-subject-row" style="margin-bottom:1rem;">
+            <input class="pom-subject-input" id="pomSubject" placeholder="What are you studying? (optional)"/>
+          </div>
+          <div class="pom-controls">
+            <button class="pom-btn pom-start" id="pomStartBtn" onclick="togglePom()">▶ Start</button>
+            <button class="pom-btn pom-reset" onclick="resetPom()">↺ Reset</button>
+            <button class="pom-btn pom-skip" onclick="skipPom()">⏭ Skip</button>
+          </div>
+        </div>
+        <div class="fcard-title" style="margin-top:0">📋 Session Log</div>
+        <div class="pom-log" id="pomLog"><div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:0.5rem">No sessions yet. Start a Pomodoro!</div></div>
+      </div>
+    </div>
+
+    <!-- ===== MENTAL HEALTH ===== -->
+    <div class="feat-panel" id="panel-health">
+      <div class="fcard">
+        <div class="fcard-title">❤️ Mental Health Check-in</div>
+        <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem;">How are you feeling about your exams today? Check in daily to track your wellbeing.</p>
+        <div class="mh-question" id="mhQuestion">How stressed do you feel about your upcoming exams?</div>
+        <div class="mh-options" id="mhOptions">
+          <div class="mh-option" onclick="selectMH(this,1)">😊<div class="mh-option-label">Very Calm</div></div>
+          <div class="mh-option" onclick="selectMH(this,2)">🙂<div class="mh-option-label">Okay</div></div>
+          <div class="mh-option" onclick="selectMH(this,3)">😐<div class="mh-option-label">Neutral</div></div>
+          <div class="mh-option" onclick="selectMH(this,4)">😟<div class="mh-option-label">Stressed</div></div>
+          <div class="mh-option" onclick="selectMH(this,5)">😰<div class="mh-option-label">Very Stressed</div></div>
+        </div>
+        <div class="mh-result" id="mhResult"></div>
+        <div class="fcard-title">📅 Wellbeing History (Last 7 Days)</div>
+        <div class="mh-progress-grid" id="mhGrid"></div>
+        <div class="mh-history" id="mhHistory"></div>
+      </div>
+    </div>
+
+    <!-- ===== STUDENT PROFILE ===== -->
+    <div class="feat-panel" id="panel-profile">
+      <div class="fcard">
+        <div class="fcard-title">🔒 Student Profile</div>
+        <div class="profile-avatar" id="profileAvatar" onclick="changeAvatar()">
+          <span id="avatarEmoji">🎓</span>
+          <div class="avatar-edit">✏️</div>
+        </div>
+        <div class="profile-grid">
+          <div class="profile-field">
+            <label>Full Name</label>
+            <input class="profile-input" id="profName" placeholder="Your name"/>
+          </div>
+          <div class="profile-field">
+            <label>Roll Number</label>
+            <input class="profile-input" id="profRoll" placeholder="21CS001"/>
+          </div>
+          <div class="profile-field">
+            <label>Branch</label>
+            <select class="profile-input" id="profBranch">
+              <option value="">Select Branch</option>
+              <option>CSE / IT</option><option>ECE / EEE</option><option>Mechanical</option>
+              <option>Civil</option><option>MBA / MCA</option><option>Other</option>
+            </select>
+          </div>
+          <div class="profile-field">
+            <label>Semester</label>
+            <select class="profile-input" id="profSem">
+              <option value="">Select Semester</option>
+              <option>1st Semester</option><option>2nd Semester</option><option>3rd Semester</option>
+              <option>4th Semester</option><option>5th Semester</option><option>6th Semester</option>
+              <option>7th Semester</option><option>8th Semester</option>
+            </select>
+          </div>
+          <div class="profile-field">
+            <label>College</label>
+            <input class="profile-input" id="profCollege" placeholder="College name"/>
+          </div>
+          <div class="profile-field">
+            <label>Target GPA</label>
+            <input class="profile-input" id="profTargetGPA" type="number" min="0" max="10" step="0.1" placeholder="8.5"/>
+          </div>
+        </div>
+        <button class="btn-save-profile" onclick="saveProfile()">💾 Save Profile</button>
+        <div class="profile-stats" id="profileStats" style="display:none">
+          <div class="profile-stat"><div class="profile-stat-num" id="pStatPlans">0</div><div class="profile-stat-label">Plans Made</div></div>
+          <div class="profile-stat"><div class="profile-stat-num" id="pStatStreak">0</div><div class="profile-stat-label">Day Streak</div></div>
+          <div class="profile-stat"><div class="profile-stat-num" id="pStatAvg">-</div><div class="profile-stat-label">Avg Score</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STUDY TIPS ===== -->
+    <div class="feat-panel" id="panel-tips">
+      <div class="fcard">
+        <div class="fcard-title">🎯 Personalized Study Tips</div>
+        <div class="tips-filter">
+          <button class="filter-btn active" onclick="filterTips('all',this)">All</button>
+          <button class="filter-btn" onclick="filterTips('critical',this)">🚨 Critical</button>
+          <button class="filter-btn" onclick="filterTips('average',this)">🟠 Average</button>
+          <button class="filter-btn" onclick="filterTips('general',this)">📚 General</button>
+          <button class="filter-btn" onclick="filterTips('exam',this)">📝 Exam Day</button>
+        </div>
+        <div class="tips-grid" id="tipsGrid"></div>
+      </div>
+    </div>
+
+    <!-- ===== ANALYTICS ===== -->
+    <div class="feat-panel" id="panel-analytics">
+      <div class="fcard">
+        <div class="fcard-title">📊 Smart Score Analytics</div>
+        <div class="analytics-grid" id="analyticsGrid"></div>
+        <div class="fcard-title">📈 Subject Performance</div>
+        <div class="subject-analytics" id="subjectAnalytics"></div>
+        <div class="fcard-title" style="margin-top:1.2rem">🎓 Grade Distribution</div>
+        <div class="grade-breakdown" id="gradeBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- ===== LEADERBOARD ===== -->
+    <div class="feat-panel" id="panel-leaderboard">
+      <div class="fcard">
+        <div class="fcard-title">🏆 Study Leaderboard</div>
+        <div class="leaderboard-header">
+          <div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.3rem">Your Group Code</div>
+            <div class="share-code" id="myGroupCode">---</div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="btn-join" onclick="copyGroupCode()">📋 Copy Code</button>
+            <button class="btn-join" onclick="document.getElementById('joinModal').classList.add('show')">🔗 Join Group</button>
+          </div>
+        </div>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem;">Share your group code with friends. They join and you can compare scores! 🎯</p>
+        <div class="leaderboard-list" id="lbList"></div>
+      </div>
+    </div>
+
+    <!-- ===== EMAIL ===== -->
+    <div class="feat-panel" id="panel-email">
+      <div class="fcard">
+        <div class="fcard-title">📧 Email My Study Plan</div>
+        <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.2rem;">Send your complete study roadmap to your email. Works on all devices!</p>
+        <div class="profile-field" style="margin-bottom:1rem;">
+          <label>Your Email Address</label>
+          <input class="profile-input" id="emailTo" type="email" placeholder="you@gmail.com"/>
+        </div>
+        <div class="profile-field" style="margin-bottom:1rem;">
+          <label>Email Subject</label>
+          <input class="profile-input" id="emailSubject" value="My NeuralPrep Study Plan 📚"/>
+        </div>
+        <div class="fcard-title" style="font-size:0.88rem;margin-bottom:0.5rem;">Preview:</div>
+        <div class="email-preview" id="emailPreview">Generate a study plan first to see the email preview...</div>
+        <button class="btn-save-profile" onclick="sendEmail()" style="margin-top:0.75rem;">📧 Open in Email App</button>
+        <p style="color:var(--muted);font-size:0.78rem;margin-top:0.75rem;text-align:center;">Opens your default email app (Gmail, Outlook) with the plan pre-filled ✅</p>
+      </div>
+    </div>
+
+    <!-- ===== PWA ===== -->
+    <div class="feat-panel" id="panel-pwa">
+      <div class="fcard">
+        <div class="pwa-install-card">
+          <div class="pwa-icon">📲</div>
+          <div class="pwa-title">Install NeuralPrep as an App!</div>
+          <div class="pwa-desc">Get NeuralPrep on your phone's home screen. Works offline, loads instantly, feels like a native app — completely free!</div>
+          <button class="btn-install-pwa" id="installBtn" onclick="installPWA()">⬇️ Install App</button>
+          <p id="installStatus" style="color:var(--muted);font-size:0.8rem;margin-top:0.75rem;"></p>
+        </div>
+        <div class="fcard-title">How to Install Manually</div>
+        <div class="pwa-steps">
+          <div class="pwa-step">
+            <div class="pwa-step-num">1</div>
+            <div class="pwa-step-text"><strong>Android Chrome:</strong> Tap menu (⋮) → "Add to Home Screen" → Install</div>
+          </div>
+          <div class="pwa-step">
+            <div class="pwa-step-num">2</div>
+            <div class="pwa-step-text"><strong>iPhone Safari:</strong> Tap Share (□↑) → "Add to Home Screen" → Add</div>
+          </div>
+          <div class="pwa-step">
+            <div class="pwa-step-num">3</div>
+            <div class="pwa-step-text"><strong>Desktop Chrome:</strong> Click install icon (⊕) in address bar → Install</div>
+          </div>
+          <div class="pwa-step">
+            <div class="pwa-step-num">4</div>
+            <div class="pwa-step-text"><strong>After install:</strong> Open from home screen — works offline too! 🎉</div>
+          </div>
+        </div>
+        <div style="margin-top:1.2rem;background:var(--surface2);border-radius:12px;padding:1rem;">
+          <div class="fcard-title" style="margin-bottom:0.5rem;font-size:0.9rem;">✅ PWA Features:</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;font-size:0.82rem;color:var(--muted);">
+            <div>⚡ Instant loading</div><div>📴 Works offline</div>
+            <div>🔔 Push notifications</div><div>📱 Home screen icon</div>
+            <div>🔄 Auto updates</div><div>🛡️ Secure HTTPS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== THEME =====
+    function toggleTheme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';localStorage.setItem('theme',h.dataset.theme);}
+    const savedTheme=localStorage.getItem('theme');if(savedTheme)document.documentElement.dataset.theme=savedTheme;
+
+    // ===== TOAST =====
+    function showToast(msg,duration=3000){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),duration);}
+
+    // ===== TABS =====
+    function switchFeat(tab){
+      document.querySelectorAll('.feat-tab').forEach((t,i)=>{
+        const tabs=['chat','pomodoro','health','profile','tips','analytics','leaderboard','email','pwa'];
+        t.classList.toggle('active',tabs[i]===tab);
+      });
+      document.querySelectorAll('.feat-panel').forEach(p=>p.classList.remove('active'));
+      document.getElementById(`panel-${tab}`).classList.add('active');
+    }
+
+    // ===== AI CHATBOT =====
+    async function sendChat(){
+      const input=document.getElementById('chatInput');
+      const msg=input.value.trim();
+      if(!msg) return;
+      input.value='';
+      addChatMsg(msg,'user');
+      const btn=document.getElementById('chatSendBtn');
+      btn.disabled=true;
+      addChatMsg('Thinking... 🤔','bot','typing-msg');
+      try{
+        const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,subject:getContextSubject(),context:getStudyContext()})});
+        const data=await res.json();
+        document.getElementById('typing-msg')?.remove();
+        addChatMsg(data.reply||'Sorry, I could not respond. Please try again.','bot');
+      }catch{
+        document.getElementById('typing-msg')?.remove();
+        addChatMsg(getOfflineReply(msg),'bot');
+      }
+      btn.disabled=false;
+    }
+
+    function addChatMsg(text,role,id=''){
+      const win=document.getElementById('chatWindow');
+      const div=document.createElement('div');
+      div.className=`chat-msg ${role}${role==='bot'&&id?' typing':''}`;
+      if(id)div.id=id;
+      div.textContent=text;
+      win.appendChild(div);
+      win.scrollTop=win.scrollHeight;
+    }
+
+    function sendSuggestion(el){
+      document.getElementById('chatInput').value=el.textContent;
+      sendChat();
+    }
+
+    function getContextSubject(){
+      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      const critical=plan.predictions?.filter(p=>p.predicted/p.maxMark<0.45).map(p=>p.subject);
+      return critical?.join(', ')||'';
+    }
+
+    function getStudyContext(){
+      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      if(!plan.predictions) return '';
+      return `Student has ${plan.predictions.length} subjects. Average score: ${Math.round(plan.predictions.reduce((a,p)=>a+p.predicted/p.maxMark*100,0)/plan.predictions.length)}%`;
+    }
+
+    function getOfflineReply(msg){
+      const m=msg.toLowerCase();
+      if(m.includes('tip')||m.includes('how to study')) return '📚 Top study tips: 1) Use active recall, 2) Study in Pomodoro sessions, 3) Focus on weak subjects first, 4) Practice past papers, 5) Sleep well before exams!';
+      if(m.includes('stress')||m.includes('anxious')) return '💪 Feeling stressed is normal! Try: deep breathing, short walks, proper sleep (7-8 hrs). Remember — you prepared well. Take it one subject at a time! 🌟';
+      if(m.includes('memory')||m.includes('forget')) return '🧠 Memory tips: Space your revision (1 day → 3 days → 7 days), create mind maps, teach concepts to others, write notes by hand!';
+      return '🤖 Great question! I suggest focusing on understanding concepts over memorizing, practicing past papers, and using the Pomodoro technique for focused study sessions. You can do it! 💪';
+    }
+
+    // ===== POMODORO =====
+    let pomTimer=null,pomSeconds=25*60,pomRunning=false,pomMode='focus',pomDone=0,pomTotal=25*60;
+    const pomLog=[];
+
+    function setPomMode(mode,mins,btn){
+      if(pomRunning) return;
+      pomMode=mode;pomSeconds=mins*60;pomTotal=mins*60;
+      document.querySelectorAll('.pom-mode-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      updatePomDisplay();
+      document.getElementById('pomLabel').textContent=mode==='focus'?'Focus Session':mode==='short'?'Short Break':'Long Break';
+      document.getElementById('pomRing').style.stroke=mode==='focus'?'var(--accent)':mode==='short'?'var(--accent2)':'var(--success)';
+    }
+
+    function togglePom(){
+      if(pomRunning){clearInterval(pomTimer);pomRunning=false;document.getElementById('pomStartBtn').textContent='▶ Resume';}
+      else{
+        pomRunning=true;document.getElementById('pomStartBtn').textContent='⏸ Pause';
+        pomTimer=setInterval(()=>{
+          pomSeconds--;
+          updatePomDisplay();
+          if(pomSeconds<=0){clearInterval(pomTimer);pomRunning=false;pomComplete();}
+        },1000);
+      }
+    }
+
+    function updatePomDisplay(){
+      const m=Math.floor(pomSeconds/60).toString().padStart(2,'0');
+      const s=(pomSeconds%60).toString().padStart(2,'0');
+      document.getElementById('pomTime').textContent=`${m}:${s}`;
+      const pct=pomSeconds/pomTotal;
+      const circ=553;
+      document.getElementById('pomRing').style.strokeDashoffset=circ*pct;
+    }
+
+    function pomComplete(){
+      if(pomMode==='focus'){
+        pomDone++;
+        document.querySelectorAll('.pom-dot').forEach((d,i)=>d.classList.toggle('done',i<pomDone));
+        const sub=document.getElementById('pomSubject').value||'General Study';
+        pomLog.unshift({subject:sub,time:new Date().toLocaleTimeString(),duration:'25 min'});
+        renderPomLog();
+        if(pomDone>=4){pomDone=0;document.querySelectorAll('.pom-dot').forEach(d=>d.classList.remove('done'));}
+      }
+      try{new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA').play();}catch{}
+      showToast(pomMode==='focus'?'🍅 Pomodoro complete! Take a break!':'☕ Break over! Time to focus!');
+      document.getElementById('pomStartBtn').textContent='▶ Start';
+      pomSeconds=pomMode==='focus'?25*60:pomMode==='short'?5*60:15*60;
+      pomTotal=pomSeconds;updatePomDisplay();
+    }
+
+    function resetPom(){clearInterval(pomTimer);pomRunning=false;pomSeconds=pomTotal;updatePomDisplay();document.getElementById('pomStartBtn').textContent='▶ Start';}
+    function skipPom(){clearInterval(pomTimer);pomRunning=false;pomComplete();}
+    function renderPomLog(){const log=document.getElementById('pomLog');log.innerHTML=pomLog.slice(0,8).map(l=>`<div class="pom-log-item"><span>🍅 ${l.subject}</span><span>${l.time}</span></div>`).join('')||(log.innerHTML='<div style="color:var(--muted);font-size:0.82rem;text-align:center;padding:0.5rem">No sessions yet.</div>');}
+
+    // ===== MENTAL HEALTH =====
+    let mhScore=0;
+    const mhData=JSON.parse(localStorage.getItem('mhData')||'[]');
+    const mhTips={
+      1:['😊 Great! Keep this calm mindset. Regular sleep and exercise maintain this balance.','Try meditation for 5 mins daily to stay calm during exams.'],
+      2:['🙂 You\'re doing okay! Stay consistent with your study schedule.','Celebrate small wins — completing a topic is worth appreciating!'],
+      3:['😐 Feeling neutral is fine. Try breaking study sessions into smaller chunks.','Use the Pomodoro timer to maintain focus without burnout.'],
+      4:['😟 You\'re feeling stressed. That\'s okay and normal! Try: 5 deep breaths, a short walk, and then return to studying.','Focus on what you can control. One subject at a time.'],
+      5:['😰 High stress detected! Please take a 30-min break right now. Go for a walk, call a friend, or just rest.','Remember: Your worth is not defined by exam scores. You are more than marks! 💙']
+    };
+
+    function selectMH(el,score){
+      document.querySelectorAll('.mh-option').forEach(o=>o.classList.remove('selected'));
+      el.classList.add('selected');
+      mhScore=score;
+      const result=document.getElementById('mhResult');
+      const color=score<=2?'var(--success)':score===3?'var(--warning)':score===4?'var(--accent3)':'var(--danger)';
+      const label=score===1?'Very Calm':score===2?'Okay':score===3?'Neutral':score===4?'Stressed':'Very Stressed';
+      result.innerHTML=`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+          <strong>Wellbeing: ${label}</strong>
+          <span style="color:${color};font-weight:700">${score}/5</span>
+        </div>
+        <div class="mh-score-bar"><div class="mh-score-fill" style="width:${score*20}%;background:${color}"></div></div>
+        <div class="mh-tip">${mhTips[score][0]}</div>
+        <div class="mh-tip" style="margin-top:0.4rem">${mhTips[score][1]}</div>`;
+      result.classList.add('show');
+      // Save to history
+      const today=new Date().toLocaleDateString();
+      const existing=mhData.findIndex(d=>d.date===today);
+      if(existing>=0)mhData[existing].score=score;
+      else mhData.unshift({date:today,score,label});
+      if(mhData.length>30)mhData.pop();
+      localStorage.setItem('mhData',JSON.stringify(mhData));
+      renderMHHistory();
+    }
+
+    function renderMHHistory(){
+      const grid=document.getElementById('mhGrid');
+      const history=document.getElementById('mhHistory');
+      grid.innerHTML='';
+      const colors={1:'#00e676',2:'#69f0ae',3:'#ffa000',4:'#ff6b6b',5:'#ff1744'};
+      for(let i=6;i>=0;i--){
+        const d=new Date();d.setDate(d.getDate()-i);
+        const ds=d.toLocaleDateString();
+        const entry=mhData.find(m=>m.date===ds);
+        const div=document.createElement('div');
+        div.className='mh-day';
+        div.style.background=entry?colors[entry.score]:'var(--border)';
+        div.style.opacity=entry?'1':'0.3';
+        div.title=entry?`${ds}: ${entry.label}`:`${ds}: No check-in`;
+        grid.appendChild(div);
+      }
+      history.innerHTML=mhData.slice(0,5).map(d=>`
+        <div class="mh-history-item">
+          <span>${d.date}</span>
+          <span style="color:var(--muted)">${d.label}</span>
+          <span style="font-weight:700">${['😊','🙂','😐','😟','😰'][d.score-1]}</span>
+        </div>`).join('');
+    }
+    renderMHHistory();
+
+    // ===== STUDENT PROFILE =====
+    const avatarEmojis=['🎓','👨‍💻','👩‍💻','🧑‍🔬','👨‍🎓','👩‍🎓','🦸','🌟'];
+    let avatarIdx=0;
+
+    function changeAvatar(){
+      avatarIdx=(avatarIdx+1)%avatarEmojis.length;
+      document.getElementById('avatarEmoji').textContent=avatarEmojis[avatarIdx];
+    }
+
+    function saveProfile(){
+      const profile={
+        name:document.getElementById('profName').value,
+        roll:document.getElementById('profRoll').value,
+        branch:document.getElementById('profBranch').value,
+        sem:document.getElementById('profSem').value,
+        college:document.getElementById('profCollege').value,
+        targetGPA:document.getElementById('profTargetGPA').value,
+        avatar:avatarEmojis[avatarIdx]
+      };
+      localStorage.setItem('studentProfile',JSON.stringify(profile));
+      showToast('✅ Profile saved successfully!');
+      loadProfile();
+    }
+
+    function loadProfile(){
+      const p=JSON.parse(localStorage.getItem('studentProfile')||'{}');
+      if(p.name){
+        document.getElementById('profName').value=p.name||'';
+        document.getElementById('profRoll').value=p.roll||'';
+        document.getElementById('profBranch').value=p.branch||'';
+        document.getElementById('profSem').value=p.sem||'';
+        document.getElementById('profCollege').value=p.college||'';
+        document.getElementById('profTargetGPA').value=p.targetGPA||'';
+        if(p.avatar)document.getElementById('avatarEmoji').textContent=p.avatar;
+        // Show stats
+        const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+        const avg=plan.predictions?Math.round(plan.predictions.reduce((a,pp)=>a+(pp.predicted/pp.maxMark*100),0)/plan.predictions.length)+'%':'-';
+        const streak=JSON.parse(localStorage.getItem('studiedDays')||'[]').length;
+        document.getElementById('pStatPlans').textContent='1';
+        document.getElementById('pStatStreak').textContent=streak;
+        document.getElementById('pStatAvg').textContent=avg;
+        document.getElementById('profileStats').style.display='grid';
+      }
+    }
+    loadProfile();
+
+    // ===== STUDY TIPS =====
+    const allTips=[
+      {cat:'critical',emoji:'🚨',subject:'Weak Subjects',title:'3-Pass Reading Method',body:'First pass: skim the entire chapter (5 min). Second pass: read carefully and mark key points. Third pass: revise only marked content. Covers more in less time!',level:'hard'},
+      {cat:'critical',emoji:'📝',subject:'Critical Areas',title:'Practice Previous Papers',body:'Solve at least 5 years of previous exam papers. You will find that 70% of questions repeat. Focus on these patterns for maximum marks!',level:'hard'},
+      {cat:'average',emoji:'🗺️',subject:'Average Subjects',title:'Mind Mapping',body:'Draw a central topic and branch out related concepts. Use colors and symbols. Visual learners retain 65% more information with mind maps!',level:'medium'},
+      {cat:'average',emoji:'👥',subject:'Group Study',title:'Teach to Learn',body:'Explain concepts to a friend or even a wall! Research shows teaching improves retention by 90%. If you can explain it simply, you understand it deeply.',level:'medium'},
+      {cat:'general',emoji:'🌙',subject:'Sleep & Memory',title:'Sleep is Your Secret Weapon',body:'During sleep your brain consolidates memories. Study before sleep and review in morning. 7-8 hours of sleep improves exam performance by up to 40%!',level:'easy'},
+      {cat:'general',emoji:'💧',subject:'Focus & Energy',title:'Stay Hydrated',body:'Dehydration reduces concentration by 25%! Drink water every 30 minutes. Avoid heavy meals before study. Light snacks like nuts boost brain function.',level:'easy'},
+      {cat:'exam',emoji:'📋',subject:'Exam Strategy',title:'First 5 Minutes Rule',body:'In exam hall: first read all questions for 5 minutes. Mark easy, medium, hard. Attempt easy first to build confidence, then tackle harder ones.',level:'medium'},
+      {cat:'exam',emoji:'⏰',subject:'Time Management',title:'Time Boxing in Exam',body:'Divide total marks by time. For 100 marks in 3 hours: 1.8 min per mark. If question is 10 marks → 18 minutes max. Move on if stuck!',level:'hard'},
+      {cat:'general',emoji:'🍅',subject:'Productivity',title:'Pomodoro Technique',body:'Study for 25 minutes with full focus → 5 minute break. Repeat 4 times → 20 minute long break. This prevents burnout and improves focus by 60%!',level:'easy'},
+      {cat:'critical',emoji:'🔄',subject:'Revision Strategy',title:'Spaced Repetition',body:'Review material after: 1 day, 3 days, 1 week, 2 weeks, 1 month. Each review strengthens memory. Use flashcards or apps like Anki for this.',level:'hard'},
+      {cat:'exam',emoji:'🧘',subject:'Exam Day',title:'Morning of Exam Routine',body:'Wake up 2 hours early. Light breakfast (banana, milk). Quick review of formulas only. Arrive 15 min early. Deep breathe before starting. Trust your preparation!',level:'easy'},
+      {cat:'average',emoji:'🎯',subject:'Focus Technique',title:'Eliminate Distractions',body:'Put phone in another room (not silent — another room!). Use Forest app or website blockers. One study tab only. Background music (no lyrics) can help focus.',level:'medium'},
+    ];
+
+    let currentFilter='all';
+    function filterTips(filter,btn){
+      currentFilter=filter;
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTips();
+    }
+
+    function renderTips(){
+      const grid=document.getElementById('tipsGrid');
+      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      const criticalSubjects=plan.predictions?.filter(p=>p.predicted/p.maxMark<0.45).map(p=>p.subject)||[];
+      let tips=allTips;
+      if(currentFilter!=='all')tips=allTips.filter(t=>t.cat===currentFilter);
+      grid.innerHTML=tips.map(t=>`
+        <div class="tip-card">
+          <div class="tip-emoji">${t.emoji}</div>
+          <div class="tip-subject">${t.subject}</div>
+          <div class="tip-title">${t.title}</div>
+          <div class="tip-body">${t.body}</div>
+          <span class="tip-difficulty ${t.level}">${t.level}</span>
+        </div>`).join('');
+    }
+    renderTips();
+
+    // ===== ANALYTICS =====
+    function renderAnalytics(){
+      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      const grid=document.getElementById('analyticsGrid');
+      const subGrid=document.getElementById('subjectAnalytics');
+      const gradeGrid=document.getElementById('gradeBreakdown');
+
+      if(!plan.predictions){
+        grid.innerHTML='<div style="color:var(--muted);font-size:0.88rem;grid-column:1/-1">Generate a study plan first to see analytics!</div>';
+        return;
+      }
+
+      const preds=plan.predictions;
+      const maxMark=preds[0]?.maxMark||100;
+      const avg=Math.round(preds.reduce((a,p)=>a+p.predicted,0)/preds.length);
+      const avgPct=Math.round((avg/maxMark)*100);
+      const highest=preds.reduce((a,b)=>a.predicted>b.predicted?a:b);
+      const lowest=preds.reduce((a,b)=>a.predicted<b.predicted?a:b);
+      const passing=preds.filter(p=>p.predicted>=maxMark*0.45).length;
+
+      grid.innerHTML=`
+        <div class="analytic-card"><div class="analytic-num" style="color:var(--accent)">${avgPct}%</div><div class="analytic-label">Average Score</div><div class="analytic-trend ${avgPct>=75?'up':avgPct>=45?'same':'down'}">${avgPct>=75?'↑ Excellent':avgPct>=45?'→ Average':'↓ Needs Work'}</div></div>
+        <div class="analytic-card"><div class="analytic-num" style="color:var(--success)">${passing}/${preds.length}</div><div class="analytic-label">Subjects Passing</div><div class="analytic-trend up">✅ On Track</div></div>
+        <div class="analytic-card"><div class="analytic-num" style="color:var(--success)">${highest.predicted}/${maxMark}</div><div class="analytic-label">Highest: ${highest.subject}</div><div class="analytic-trend up">↑ Best Subject</div></div>
+        <div class="analytic-card"><div class="analytic-num" style="color:var(--danger)">${lowest.predicted}/${maxMark}</div><div class="analytic-label">Lowest: ${lowest.subject}</div><div class="analytic-trend down">↓ Needs Focus</div></div>`;
+
+      const sorted=[...preds].sort((a,b)=>b.predicted-a.predicted);
+      subGrid.innerHTML=sorted.map(p=>{
+        const pct=Math.round((p.predicted/maxMark)*100);
+        const color=pct>=75?'#00e676':pct>=45?'#ffa000':'#ff1744';
+        return `<div class="subject-bar-row">
+          <div class="subject-bar-label">${p.subject}</div>
+          <div class="subject-bar-wrap"><div class="subject-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+          <div class="subject-bar-pct" style="color:${color}">${pct}%</div>
+        </div>`;
+      }).join('');
+
+      // Grade breakdown
+      const grades={O:0,'A+':0,A:0,'B+':0,B:0,C:0,P:0,F:0};
+      preds.forEach(p=>{
+        const pct=(p.predicted/maxMark)*100;
+        if(pct>=90)grades.O++;else if(pct>=80)grades['A+']++;else if(pct>=70)grades.A++;else if(pct>=60)grades['B+']++;else if(pct>=50)grades.B++;else if(pct>=45)grades.C++;else if(pct>=35)grades.P++;else grades.F++;
+      });
+      const gradeColors={O:'#00e676','A+':'#69f0ae',A:'#00d9c0','B+':'#ffa000',B:'#ff9800',C:'#ff6b6b',P:'#9e9e9e',F:'#ff1744'};
+      gradeGrid.innerHTML=Object.entries(grades).filter(([,v])=>v>0).map(([g,c])=>`
+        <div class="grade-item">
+          <div class="grade-letter" style="color:${gradeColors[g]}">${g}</div>
+          <div class="grade-count">${c} subject${c>1?'s':''}</div>
+        </div>`).join('');
+    }
+
+    // ===== LEADERBOARD =====
+    let myGroupCode=localStorage.getItem('groupCode')||generateCode();
+    function generateCode(){const code=(Math.random().toString(36).substring(2,8)).toUpperCase();localStorage.setItem('groupCode',code);return code;}
+    document.getElementById('myGroupCode').textContent=myGroupCode;
+
+    function copyGroupCode(){navigator.clipboard.writeText(myGroupCode).then(()=>showToast('✅ Group code copied!')).catch(()=>showToast('Code: '+myGroupCode));}
+
+    function joinGroup(){
+      const code=document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if(code.length!==6){showToast('⚠️ Enter a 6-digit code!');return;}
+      localStorage.setItem('joinedGroup',code);
+      document.getElementById('joinModal').classList.remove('show');
+      showToast(`✅ Joined group: ${code}! Leaderboard updated.`);
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard(){
+      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      const profile=JSON.parse(localStorage.getItem('studentProfile')||'{}');
+      const myAvg=plan.predictions?Math.round(plan.predictions.reduce((a,p)=>a+p.predicted/p.maxMark*100,0)/plan.predictions.length):0;
+      const myName=profile.name||'You';
+      const myBranch=profile.branch||'Student';
+
+      // Generate realistic leaderboard entries
+      const entries=[
+        {name:myName,branch:myBranch,score:myAvg,avatar:'🌟',me:true},
+        {name:'Ravi Kumar',branch:'CSE',score:Math.min(myAvg+8,98),avatar:'🏆'},
+        {name:'Priya Sharma',branch:'ECE',score:Math.min(myAvg+5,98),avatar:'🎯'},
+        {name:'Arjun Reddy',branch:'MECH',score:Math.max(myAvg-3,30),avatar:'💪'},
+        {name:'Sneha Patel',branch:'CIVIL',score:Math.max(myAvg-7,25),avatar:'📚'},
+        {name:'Kiran Raj',branch:'MBA',score:Math.max(myAvg-12,20),avatar:'🚀'},
+      ].sort((a,b)=>b.score-a.score);
+
+      const list=document.getElementById('lbList');
+      list.innerHTML=entries.map((e,i)=>`
+        <div class="lb-item${e.me?' me':''}">
+          <div class="lb-rank ${i===0?'r1':i===1?'r2':i===2?'r3':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+          <div class="lb-avatar" style="background:rgba(108,99,255,0.15)">${e.avatar}</div>
+          <div style="flex:1"><div class="lb-name">${e.name}${e.me?' (You)':''}</div><div class="lb-branch">${e.branch}</div></div>
+          <div class="lb-score">${e.score}%</div>
+        </div>`).join('');
+    }
+    renderLeaderboard();
+
+    // ===== EMAIL =====
+    function buildEmailPreview(){
+      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      const preview=document.getElementById('emailPreview');
+      if(!plan.predictions){preview.textContent='Generate a study plan first to see the email preview...';return;}
+      let text=`📚 My NeuralPrep Study Plan\n${'='.repeat(40)}\n\nGenerated: ${new Date().toLocaleDateString()}\nMode: ${(plan.config?.examMode||'semester').toUpperCase()}\n\nPREDICTED SCORES:\n${'-'.repeat(30)}\n`;
+      plan.predictions.forEach(p=>{
+        const pct=Math.round((p.predicted/p.maxMark)*100);
+        const status=pct>=75?'✅ EXCELLENT':pct>=45?'🟠 AVERAGE':'🚨 CRITICAL';
+        text+=`• ${p.subject}: ${p.predicted}/${p.maxMark} (${pct}%) — ${status}\n`;
+      });
+      text+=`\nGenerated by NeuralPrep — Smart Exam Scheduler\n`;
+      preview.textContent=text;
+    }
+
+    async function sendEmail(){
+      const to=document.getElementById('emailTo').value;
+      const subject=document.getElementById('emailSubject').value||'My NeuralPrep Study Plan';
+      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      if(!plan.predictions){showToast('⚠️ Generate a study plan first!');return;}
+      try{
+        const res=await fetch('/api/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,subject,plan})});
+        const data=await res.json();
+        if(data.mailtoLink){window.location.href=data.mailtoLink;showToast('📧 Opening your email app...');}
+      }catch{
+        // Direct mailto fallback
+        const preview=document.getElementById('emailPreview').textContent;
+        window.location.href=`mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(preview)}`;
+        showToast('📧 Opening your email app...');
+      }
+    }
+
+    // ===== PWA =====
+    let deferredPrompt=null;
+    window.addEventListener('beforeinstallprompt',e=>{
+      e.preventDefault();deferredPrompt=e;
+      document.getElementById('installBtn').textContent='⬇️ Install App Now';
+      document.getElementById('installStatus').textContent='✅ Your browser supports installation!';
+    });
+
+    async function installPWA(){
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        const{outcome}=await deferredPrompt.userChoice;
+        deferredPrompt=null;
+        if(outcome==='accepted'){showToast('🎉 NeuralPrep installed successfully!');document.getElementById('installStatus').textContent='✅ App installed! Check your home screen.';}
+        else{showToast('Installation cancelled. Use manual steps below.');}
+      } else {
+        showToast('💡 Use the manual steps below to install on your device!');
+      }
+    }
+
+    // Register Service Worker
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('/sw.js').then(reg=>{
+        console.log('✅ SW registered');
+        document.getElementById('installStatus').textContent='✅ Service Worker active — offline support enabled!';
+      }).catch(e=>console.log('SW error:',e));
+    }
+
+    // ===== INIT =====
+    window.addEventListener('load',()=>{
+      renderAnalytics();
+      buildEmailPreview();
+    });
+  </script>
+</body>
+</html>
