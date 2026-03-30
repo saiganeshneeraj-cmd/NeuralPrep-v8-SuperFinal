@@ -211,16 +211,7 @@
     </div>
   </nav>
 
-  <!-- Join Leaderboard Modal -->
-  <div class="join-modal-overlay" id="joinModal">
-    <div class="join-modal">
-      <h3>🏆 Join a Group</h3>
-      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:1rem;">Enter a 6-digit group code from your friend:</p>
-      <input class="join-input" id="joinCodeInput" maxlength="6" placeholder="ABC123" oninput="this.value=this.value.toUpperCase()"/>
-      <button class="btn-join-confirm" onclick="joinGroup()">Join Group</button>
-      <button class="btn-join-cancel" onclick="document.getElementById('joinModal').classList.remove('show')">Cancel</button>
-    </div>
-  </div>
+  <!-- Join modal removed — now inline in leaderboard panel -->
 
   <div class="toast" id="toast"></div>
 
@@ -402,19 +393,77 @@
     <!-- ===== LEADERBOARD ===== -->
     <div class="feat-panel" id="panel-leaderboard">
       <div class="fcard">
-        <div class="fcard-title">🏆 Study Leaderboard</div>
-        <div class="leaderboard-header">
-          <div>
-            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.3rem">Your Group Code</div>
-            <div class="share-code" id="myGroupCode">---</div>
-          </div>
-          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-            <button class="btn-join" onclick="copyGroupCode()">📋 Copy Code</button>
-            <button class="btn-join" onclick="document.getElementById('joinModal').classList.add('show')">🔗 Join Group</button>
+        <div class="fcard-title">🏆 Real-Time Study Leaderboard</div>
+
+        <!-- Not in group state -->
+        <div id="lbNoGroup">
+          <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem">Create a group and share the code with your friends. When they join using your code, everyone's scores appear on the leaderboard in real-time! 🎯</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+            <div style="background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);border-radius:14px;padding:1.3rem;text-align:center;cursor:pointer;" onclick="showCreateGroup()">
+              <div style="font-size:2rem;margin-bottom:0.5rem">➕</div>
+              <div style="font-family:Syne,sans-serif;font-weight:700;margin-bottom:0.3rem">Create Group</div>
+              <div style="font-size:0.78rem;color:var(--muted)">Start a new study group</div>
+            </div>
+            <div style="background:rgba(0,217,192,0.08);border:1px solid rgba(0,217,192,0.2);border-radius:14px;padding:1.3rem;text-align:center;cursor:pointer;" onclick="showJoinGroup()">
+              <div style="font-size:2rem;margin-bottom:0.5rem">🔗</div>
+              <div style="font-family:Syne,sans-serif;font-weight:700;margin-bottom:0.3rem">Join Group</div>
+              <div style="font-size:0.78rem;color:var(--muted)">Enter a friend's code</div>
+            </div>
           </div>
         </div>
-        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem;">Share your group code with friends. They join and you can compare scores! 🎯</p>
-        <div class="leaderboard-list" id="lbList"></div>
+
+        <!-- Create group form -->
+        <div id="lbCreateForm" style="display:none">
+          <div style="margin-bottom:1rem;">
+            <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.06em;">Group Name</label>
+            <input id="createGroupName" style="width:100%;padding:0.7rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:DM Sans,sans-serif;font-size:0.9rem;outline:none;" placeholder="e.g. CSE Section A Batch 2024"/>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.06em;">Your Name</label>
+            <input id="createMemberName" style="width:100%;padding:0.7rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:DM Sans,sans-serif;font-size:0.9rem;outline:none;" placeholder="Your name"/>
+          </div>
+          <div style="display:flex;gap:0.75rem;">
+            <button onclick="createGroup()" style="flex:1;padding:0.75rem;background:linear-gradient(135deg,var(--accent),#9b59b6);border:none;border-radius:10px;color:#fff;font-family:DM Sans,sans-serif;font-weight:600;cursor:pointer;">✅ Create Group</button>
+            <button onclick="document.getElementById('lbCreateForm').style.display='none';document.getElementById('lbNoGroup').style.display='block'" style="padding:0.75rem 1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:DM Sans,sans-serif;cursor:pointer;">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Join group form -->
+        <div id="lbJoinForm" style="display:none">
+          <div style="margin-bottom:1rem;">
+            <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.06em;">Group Code (6 digits)</label>
+            <input id="joinGroupCode" maxlength="6" style="width:100%;padding:0.7rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:Syne,sans-serif;font-size:1.2rem;text-align:center;letter-spacing:4px;text-transform:uppercase;outline:none;" placeholder="ABC123" oninput="this.value=this.value.toUpperCase()"/>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;letter-spacing:0.06em;">Your Name</label>
+            <input id="joinMemberName" style="width:100%;padding:0.7rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:DM Sans,sans-serif;font-size:0.9rem;outline:none;" placeholder="Your name"/>
+          </div>
+          <div style="display:flex;gap:0.75rem;">
+            <button onclick="joinGroupReal()" style="flex:1;padding:0.75rem;background:linear-gradient(135deg,var(--accent2),#00bfa5);border:none;border-radius:10px;color:#000;font-family:DM Sans,sans-serif;font-weight:600;cursor:pointer;">🔗 Join Group</button>
+            <button onclick="document.getElementById('lbJoinForm').style.display='none';document.getElementById('lbNoGroup').style.display='block'" style="padding:0.75rem 1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:DM Sans,sans-serif;cursor:pointer;">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Active group leaderboard -->
+        <div id="lbActiveGroup" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="font-family:Syne,sans-serif;font-weight:700;font-size:1rem" id="lbGroupName">Group Name</div>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:0.2rem">Share code with friends:</div>
+              <div style="display:inline-flex;align-items:center;gap:0.5rem;margin-top:0.3rem">
+                <div class="share-code" id="lbGroupCode" style="font-size:1.1rem;letter-spacing:3px;cursor:pointer;" onclick="copyLBCode()">------</div>
+                <button onclick="copyLBCode()" style="background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.2);color:var(--accent);padding:0.3rem 0.7rem;border-radius:8px;font-size:0.75rem;cursor:pointer;font-family:DM Sans,sans-serif;">📋 Copy</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button onclick="refreshLeaderboard()" style="background:rgba(0,217,192,0.1);border:1px solid rgba(0,217,192,0.2);color:var(--accent2);padding:0.5rem 0.9rem;border-radius:8px;font-size:0.8rem;cursor:pointer;font-family:DM Sans,sans-serif;">🔄 Refresh</button>
+              <button onclick="leaveGroup()" style="background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.2);color:var(--accent3);padding:0.5rem 0.9rem;border-radius:8px;font-size:0.8rem;cursor:pointer;font-family:DM Sans,sans-serif;">🚪 Leave</button>
+            </div>
+          </div>
+          <p style="color:var(--muted);font-size:0.8rem;margin-bottom:1rem;">💡 Ask friends to go to <strong>NeuralPrep → Features → Leaderboard → Join Group</strong> and enter code: <strong id="lbCodeHint">------</strong></p>
+          <div class="leaderboard-list" id="lbList"></div>
+          <div style="color:var(--muted);font-size:0.75rem;text-align:center;margin-top:0.75rem;" id="lbLastUpdated"></div>
+        </div>
       </div>
     </div>
 
@@ -497,61 +546,78 @@
       document.getElementById(`panel-${tab}`).classList.add('active');
     }
 
-    // ===== AI CHATBOT =====
+    // ===== AI CHATBOT — Full Gemini Integration with History =====
+    let chatHistory = []; // stores {role, text} for multi-turn conversation
+
     async function sendChat(){
-      const input=document.getElementById('chatInput');
-      const msg=input.value.trim();
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
       if(!msg) return;
-      input.value='';
-      addChatMsg(msg,'user');
-      const btn=document.getElementById('chatSendBtn');
-      btn.disabled=true;
-      addChatMsg('Thinking... 🤔','bot','typing-msg');
-      try{
-        const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,subject:getContextSubject(),context:getStudyContext()})});
-        const data=await res.json();
-        document.getElementById('typing-msg')?.remove();
-        addChatMsg(data.reply||'Sorry, I could not respond. Please try again.','bot');
-      }catch{
-        document.getElementById('typing-msg')?.remove();
-        addChatMsg(getOfflineReply(msg),'bot');
+      input.value = '';
+      addChatMsg(msg, 'user');
+      chatHistory.push({ role: 'user', text: msg });
+
+      const btn = document.getElementById('chatSendBtn');
+      btn.disabled = true;
+
+      // Show typing indicator
+      const typingId = 'typing-' + Date.now();
+      addChatMsg('⏳ Thinking...', 'bot', typingId);
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: msg,
+            subject: getContextSubject(),
+            context: getStudyContext(),
+            history: chatHistory.slice(-6) // send last 6 for context
+          })
+        });
+        const data = await res.json();
+        document.getElementById(typingId)?.remove();
+        const reply = data.reply || 'Sorry, I could not respond. Please try again.';
+        addChatMsg(reply, 'bot');
+        chatHistory.push({ role: 'model', text: reply });
+        // Keep history manageable
+        if(chatHistory.length > 20) chatHistory = chatHistory.slice(-16);
+      } catch(err) {
+        document.getElementById(typingId)?.remove();
+        addChatMsg('⚠️ Connection error. Check your internet and try again.', 'bot');
       }
-      btn.disabled=false;
+      btn.disabled = false;
     }
 
-    function addChatMsg(text,role,id=''){
-      const win=document.getElementById('chatWindow');
-      const div=document.createElement('div');
-      div.className=`chat-msg ${role}${role==='bot'&&id?' typing':''}`;
-      if(id)div.id=id;
-      div.textContent=text;
+    function addChatMsg(text, role, id=''){
+      const win = document.getElementById('chatWindow');
+      const div = document.createElement('div');
+      div.className = `chat-msg ${role}`;
+      if(id) div.id = id;
+      // Format text with line breaks
+      div.innerHTML = text.replace(/
+/g, '<br/>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       win.appendChild(div);
-      win.scrollTop=win.scrollHeight;
+      win.scrollTop = win.scrollHeight;
     }
 
     function sendSuggestion(el){
-      document.getElementById('chatInput').value=el.textContent;
+      document.getElementById('chatInput').value = el.textContent.trim();
       sendChat();
     }
 
     function getContextSubject(){
-      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
-      const critical=plan.predictions?.filter(p=>p.predicted/p.maxMark<0.45).map(p=>p.subject);
-      return critical?.join(', ')||'';
+      const plan = JSON.parse(sessionStorage.getItem('planResult') || '{}');
+      const critical = plan.predictions?.filter(p => p.predicted/p.maxMark < 0.45).map(p => p.subject);
+      return critical?.join(', ') || '';
     }
 
     function getStudyContext(){
-      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      const plan = JSON.parse(sessionStorage.getItem('planResult') || '{}');
       if(!plan.predictions) return '';
-      return `Student has ${plan.predictions.length} subjects. Average score: ${Math.round(plan.predictions.reduce((a,p)=>a+p.predicted/p.maxMark*100,0)/plan.predictions.length)}%`;
-    }
-
-    function getOfflineReply(msg){
-      const m=msg.toLowerCase();
-      if(m.includes('tip')||m.includes('how to study')) return '📚 Top study tips: 1) Use active recall, 2) Study in Pomodoro sessions, 3) Focus on weak subjects first, 4) Practice past papers, 5) Sleep well before exams!';
-      if(m.includes('stress')||m.includes('anxious')) return '💪 Feeling stressed is normal! Try: deep breathing, short walks, proper sleep (7-8 hrs). Remember — you prepared well. Take it one subject at a time! 🌟';
-      if(m.includes('memory')||m.includes('forget')) return '🧠 Memory tips: Space your revision (1 day → 3 days → 7 days), create mind maps, teach concepts to others, write notes by hand!';
-      return '🤖 Great question! I suggest focusing on understanding concepts over memorizing, practicing past papers, and using the Pomodoro technique for focused study sessions. You can do it! 💪';
+      const avg = Math.round(plan.predictions.reduce((a,p) => a + p.predicted/p.maxMark*100, 0) / plan.predictions.length);
+      const subjects = plan.predictions.map(p => `${p.subject}(${Math.round(p.predicted/p.maxMark*100)}%)`).join(', ');
+      return `Student has ${plan.predictions.length} subjects: ${subjects}. Overall average: ${avg}%`;
     }
 
     // ===== POMODORO =====
@@ -809,49 +875,164 @@
         </div>`).join('');
     }
 
-    // ===== LEADERBOARD =====
-    let myGroupCode=localStorage.getItem('groupCode')||generateCode();
-    function generateCode(){const code=(Math.random().toString(36).substring(2,8)).toUpperCase();localStorage.setItem('groupCode',code);return code;}
-    document.getElementById('myGroupCode').textContent=myGroupCode;
+    // ===== LEADERBOARD — Real Group System =====
+    let myMemberId = localStorage.getItem('lbMemberId') || ('member_' + Date.now());
+    localStorage.setItem('lbMemberId', myMemberId);
+    let currentGroupCode = localStorage.getItem('lbGroupCode') || '';
+    let lbRefreshInterval = null;
 
-    function copyGroupCode(){navigator.clipboard.writeText(myGroupCode).then(()=>showToast('✅ Group code copied!')).catch(()=>showToast('Code: '+myGroupCode));}
-
-    function joinGroup(){
-      const code=document.getElementById('joinCodeInput').value.trim().toUpperCase();
-      if(code.length!==6){showToast('⚠️ Enter a 6-digit code!');return;}
-      localStorage.setItem('joinedGroup',code);
-      document.getElementById('joinModal').classList.remove('show');
-      showToast(`✅ Joined group: ${code}! Leaderboard updated.`);
-      renderLeaderboard();
+    function showCreateGroup(){
+      document.getElementById('lbNoGroup').style.display='none';
+      document.getElementById('lbCreateForm').style.display='block';
+      document.getElementById('lbJoinForm').style.display='none';
+      // Pre-fill name from profile
+      const profile = JSON.parse(localStorage.getItem('studentProfile')||'{}');
+      if(profile.name) document.getElementById('createMemberName').value = profile.name;
     }
 
-    function renderLeaderboard(){
-      const plan=JSON.parse(sessionStorage.getItem('planResult')||'{}');
-      const profile=JSON.parse(localStorage.getItem('studentProfile')||'{}');
-      const myAvg=plan.predictions?Math.round(plan.predictions.reduce((a,p)=>a+p.predicted/p.maxMark*100,0)/plan.predictions.length):0;
-      const myName=profile.name||'You';
-      const myBranch=profile.branch||'Student';
-
-      // Generate realistic leaderboard entries
-      const entries=[
-        {name:myName,branch:myBranch,score:myAvg,avatar:'🌟',me:true},
-        {name:'Ravi Kumar',branch:'CSE',score:Math.min(myAvg+8,98),avatar:'🏆'},
-        {name:'Priya Sharma',branch:'ECE',score:Math.min(myAvg+5,98),avatar:'🎯'},
-        {name:'Arjun Reddy',branch:'MECH',score:Math.max(myAvg-3,30),avatar:'💪'},
-        {name:'Sneha Patel',branch:'CIVIL',score:Math.max(myAvg-7,25),avatar:'📚'},
-        {name:'Kiran Raj',branch:'MBA',score:Math.max(myAvg-12,20),avatar:'🚀'},
-      ].sort((a,b)=>b.score-a.score);
-
-      const list=document.getElementById('lbList');
-      list.innerHTML=entries.map((e,i)=>`
-        <div class="lb-item${e.me?' me':''}">
-          <div class="lb-rank ${i===0?'r1':i===1?'r2':i===2?'r3':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
-          <div class="lb-avatar" style="background:rgba(108,99,255,0.15)">${e.avatar}</div>
-          <div style="flex:1"><div class="lb-name">${e.name}${e.me?' (You)':''}</div><div class="lb-branch">${e.branch}</div></div>
-          <div class="lb-score">${e.score}%</div>
-        </div>`).join('');
+    function showJoinGroup(){
+      document.getElementById('lbNoGroup').style.display='none';
+      document.getElementById('lbJoinForm').style.display='block';
+      document.getElementById('lbCreateForm').style.display='none';
+      const profile = JSON.parse(localStorage.getItem('studentProfile')||'{}');
+      if(profile.name) document.getElementById('joinMemberName').value = profile.name;
     }
-    renderLeaderboard();
+
+    async function createGroup(){
+      const groupName = document.getElementById('createGroupName').value.trim();
+      const memberName = document.getElementById('createMemberName').value.trim();
+      if(!groupName) return showToast('⚠️ Enter a group name!');
+      if(!memberName) return showToast('⚠️ Enter your name!');
+
+      const plan = JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      const avgScore = plan.predictions ? Math.round(plan.predictions.reduce((a,p)=>a+p.predicted/p.maxMark*100,0)/plan.predictions.length) : 0;
+      const profile = JSON.parse(localStorage.getItem('studentProfile')||'{}');
+
+      try {
+        const res = await fetch('/api/leaderboard/create', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ groupName, memberName, branch: profile.branch||'Student', avatar: profile.avatar||'🎓', avgScore, memberId: myMemberId })
+        });
+        const data = await res.json();
+        if(data.success){
+          currentGroupCode = data.code;
+          localStorage.setItem('lbGroupCode', currentGroupCode);
+          localStorage.setItem('lbGroupName', groupName);
+          showToast('✅ Group created! Share your code with friends!');
+          showActiveGroup(data.group);
+        } else {
+          showToast('❌ ' + (data.error||'Failed to create group'));
+        }
+      } catch(e) {
+        showToast('❌ Server error. Make sure npm start is running!');
+      }
+    }
+
+    async function joinGroupReal(){
+      const code = document.getElementById('joinGroupCode').value.trim().toUpperCase();
+      const memberName = document.getElementById('joinMemberName').value.trim();
+      if(code.length !== 6) return showToast('⚠️ Enter a 6-digit code!');
+      if(!memberName) return showToast('⚠️ Enter your name!');
+
+      const plan = JSON.parse(sessionStorage.getItem('planResult')||'{}');
+      const avgScore = plan.predictions ? Math.round(plan.predictions.reduce((a,p)=>a+p.predicted/p.maxMark*100,0)/plan.predictions.length) : 0;
+      const profile = JSON.parse(localStorage.getItem('studentProfile')||'{}');
+
+      try {
+        const res = await fetch('/api/leaderboard/join', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ code, memberName, branch: profile.branch||'Student', avatar: profile.avatar||'🎓', avgScore, memberId: myMemberId })
+        });
+        const data = await res.json();
+        if(data.success){
+          currentGroupCode = code;
+          localStorage.setItem('lbGroupCode', code);
+          localStorage.setItem('lbGroupName', data.group.name);
+          showToast('✅ Joined group: ' + data.group.name + '!');
+          showActiveGroup(data.group);
+        } else {
+          showToast('❌ ' + (data.error||'Failed to join group'));
+        }
+      } catch(e) {
+        showToast('❌ Server error. Check your connection!');
+      }
+    }
+
+    function showActiveGroup(group){
+      document.getElementById('lbNoGroup').style.display='none';
+      document.getElementById('lbCreateForm').style.display='none';
+      document.getElementById('lbJoinForm').style.display='none';
+      document.getElementById('lbActiveGroup').style.display='block';
+      document.getElementById('lbGroupName').textContent = '🏆 ' + group.name;
+      document.getElementById('lbGroupCode').textContent = group.code;
+      document.getElementById('lbCodeHint').textContent = group.code;
+      renderLBMembers(group.members);
+      // Auto refresh every 15 seconds
+      if(lbRefreshInterval) clearInterval(lbRefreshInterval);
+      lbRefreshInterval = setInterval(refreshLeaderboard, 15000);
+    }
+
+    async function refreshLeaderboard(){
+      if(!currentGroupCode) return;
+      try {
+        const res = await fetch('/api/leaderboard/' + currentGroupCode);
+        const data = await res.json();
+        if(data.group) {
+          renderLBMembers(data.group.members);
+          document.getElementById('lbLastUpdated').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+        }
+      } catch(e) {}
+    }
+
+    function renderLBMembers(members){
+      const sorted = [...members].sort((a,b)=>b.avgScore-a.avgScore);
+      const list = document.getElementById('lbList');
+      list.innerHTML = sorted.map((m,i) => {
+        const isMe = m.id === myMemberId;
+        const rankIcon = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+        const rankClass = i===0?'r1':i===1?'r2':i===2?'r3':'';
+        return `<div class="lb-item${isMe?' me':''}">
+          <div class="lb-rank ${rankClass}">${rankIcon}</div>
+          <div class="lb-avatar" style="background:rgba(108,99,255,0.15)">${m.avatar||'🎓'}</div>
+          <div style="flex:1">
+            <div class="lb-name">${m.name}${isMe?' <span style="color:var(--accent);font-size:0.75rem">(You)</span>':''}</div>
+            <div class="lb-branch">${m.branch||'Student'} ${m.isCreator?'👑':''}</div>
+          </div>
+          <div class="lb-score">${m.avgScore||0}%</div>
+        </div>`;
+      }).join('') || '<div style="color:var(--muted);text-align:center;padding:1rem;font-size:0.85rem">No members yet. Share the code with friends!</div>';
+    }
+
+    function copyLBCode(){
+      const code = document.getElementById('lbGroupCode').textContent;
+      navigator.clipboard.writeText(code).then(()=>showToast('✅ Code copied! Share: ' + code)).catch(()=>showToast('Your code: ' + code));
+    }
+
+    async function leaveGroup(){
+      if(!confirm('Leave this group?')) return;
+      try {
+        await fetch('/api/leaderboard/leave', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code: currentGroupCode, memberId: myMemberId }) });
+      } catch(e) {}
+      currentGroupCode = '';
+      localStorage.removeItem('lbGroupCode');
+      localStorage.removeItem('lbGroupName');
+      if(lbRefreshInterval) clearInterval(lbRefreshInterval);
+      document.getElementById('lbActiveGroup').style.display='none';
+      document.getElementById('lbNoGroup').style.display='block';
+      showToast('✅ Left the group');
+    }
+
+    // Init leaderboard on load
+    function initLeaderboard(){
+      const savedCode = localStorage.getItem('lbGroupCode');
+      if(savedCode){
+        currentGroupCode = savedCode;
+        fetch('/api/leaderboard/' + savedCode).then(r=>r.json()).then(data=>{
+          if(data.group) showActiveGroup(data.group);
+          else { localStorage.removeItem('lbGroupCode'); }
+        }).catch(()=>{ localStorage.removeItem('lbGroupCode'); });
+      }
+    }
 
     // ===== EMAIL =====
     function buildEmailPreview(){
@@ -917,6 +1098,7 @@
     window.addEventListener('load',()=>{
       renderAnalytics();
       buildEmailPreview();
+      initLeaderboard();
     });
   </script>
 </body>
