@@ -1,393 +1,738 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
-  <title>NeuralPrep — Smart Exam Scheduler</title>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
-  <style>
-    :root{--bg:#05060f;--bg2:#0b0d1e;--surface:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);--accent:#6c63ff;--accent2:#00d9c0;--accent3:#ff6b6b;--text:#e8e9f3;--muted:#6b6d8a;--glow:rgba(108,99,255,0.35);}
-    [data-theme="light"]{--bg:#f0f1fa;--bg2:#e4e6f7;--surface:rgba(0,0,0,0.04);--border:rgba(0,0,0,0.08);--text:#0d0e1f;--muted:#7b7d9a;--glow:rgba(108,99,255,0.2);}
-    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
-    html{scroll-behavior:smooth;}
-    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;cursor:none;}
-    .cursor{width:12px;height:12px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99999;mix-blend-mode:screen;}
-    .cursor-follower{width:36px;height:36px;border:1.5px solid var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99998;opacity:0.5;transition:width 0.2s,height 0.2s,border-color 0.2s;}
-    #bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.45;}
-    nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 4rem;background:rgba(5,6,15,0.75);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
-    [data-theme="light"] nav{background:rgba(240,241,250,0.88);}
-    .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none;}
-    .nav-links{display:flex;gap:1.8rem;align-items:center;}
-    .nav-links a{color:var(--muted);text-decoration:none;font-size:0.88rem;font-weight:500;transition:color 0.2s;}
-    .nav-links a:hover{color:var(--text);}
-    .theme-toggle{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.4rem 0.9rem;border-radius:20px;cursor:pointer;font-size:0.82rem;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
-    .theme-toggle:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NeuralPrep — Smart Exam Scheduler</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#0a0a1a"/>
+<style>
+/* ===================== VARIABLES ===================== */
+:root {
+  --bg: #06060f;
+  --bg2: #0d0d1f;
+  --glass: rgba(255,255,255,0.04);
+  --glass2: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f0f0ff;
+  --muted: rgba(255,255,255,0.45);
+  --c1: #7c3aed; /* violet */
+  --c2: #ec4899; /* pink */
+  --c3: #06b6d4; /* cyan */
+  --c4: #f59e0b; /* amber */
+  --c5: #10b981; /* emerald */
+  --glow1: rgba(124,58,237,0.4);
+  --glow2: rgba(236,72,153,0.4);
+  --glow3: rgba(6,182,212,0.3);
+}
+[data-theme="light"] {
+  --bg: #f8f7ff;
+  --bg2: #ede8ff;
+  --glass: rgba(255,255,255,0.6);
+  --glass2: rgba(255,255,255,0.8);
+  --border: rgba(100,80,200,0.12);
+  --border2: rgba(100,80,200,0.22);
+  --text: #0f0a2e;
+  --muted: rgba(15,10,46,0.5);
+  --glow1: rgba(124,58,237,0.2);
+  --glow2: rgba(236,72,153,0.2);
+  --glow3: rgba(6,182,212,0.15);
+}
 
-    /* ====== HERO ====== */
-    .hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8rem 2rem 4rem;}
-    .hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(108,99,255,0.12);border:1px solid rgba(108,99,255,0.3);color:var(--accent);padding:0.4rem 1rem;border-radius:20px;font-size:0.8rem;font-weight:500;margin-bottom:2rem;letter-spacing:0.05em;text-transform:uppercase;}
-    .hero-badge span{width:6px;height:6px;background:var(--accent2);border-radius:50%;animation:pulse 1.5s infinite;}
-    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.5)}}
-    .hero h1{font-family:'Syne',sans-serif;font-size:clamp(3rem,8vw,6.5rem);font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:1.5rem;}
-    .hero h1 .line1{display:block;color:var(--text);}
+/* ===================== RESET ===================== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Space Grotesk',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  cursor:none;
+}
+a { text-decoration:none; color:inherit; }
 
-    /* ===== KEY FIX: Typewriter with fixed height container ===== */
-    .tw-wrap{
-      display:block;
-      /* Fixed line-height so switching words never changes page height */
-      height:1.1em;
-      /* gradient text */
-      background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));
-      background-size:300% 300%;
-      -webkit-background-clip:text;
-      -webkit-text-fill-color:transparent;
-      animation:gradShift 5s ease infinite;
-    }
-    @keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-    #twText{display:inline;}
-    .tw-cursor{display:inline-block;width:3px;height:0.78em;background:var(--accent2);margin-left:3px;vertical-align:middle;border-radius:2px;animation:twBlink 0.75s step-end infinite;}
-    @keyframes twBlink{0%,100%{opacity:1}50%{opacity:0}}
+/* ===================== CURSOR ===================== */
+.cur {
+  width:16px; height:16px;
+  background:var(--c1);
+  border-radius:50%;
+  position:fixed; z-index:99999;
+  pointer-events:none;
+  mix-blend-mode:screen;
+  transition:transform 0.1s, width 0.2s, height 0.2s, background 0.3s;
+  transform:translate(-50%,-50%);
+}
+.cur2 {
+  width:44px; height:44px;
+  border:2px solid rgba(124,58,237,0.5);
+  border-radius:50%;
+  position:fixed; z-index:99998;
+  pointer-events:none;
+  transition:transform 0.15s ease, width 0.2s, height 0.2s, border-color 0.3s;
+  transform:translate(-50%,-50%);
+}
+body:hover .cur { opacity:1; }
 
-    .hero-sub{font-size:1.1rem;color:var(--muted);max-width:560px;line-height:1.8;margin-bottom:3rem;font-weight:300;}
-    .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
-    .btn-primary{display:inline-flex;align-items:center;gap:0.6rem;background:linear-gradient(135deg,var(--accent),#9b59b6);color:#fff;padding:0.9rem 2.2rem;border-radius:50px;text-decoration:none;font-weight:600;font-size:0.95rem;transition:all 0.3s;box-shadow:0 0 30px var(--glow);}
-    .btn-primary:hover{transform:translateY(-3px);box-shadow:0 0 50px var(--glow);}
-    .btn-secondary{display:inline-flex;align-items:center;gap:0.6rem;background:var(--surface);color:var(--text);padding:0.9rem 2.2rem;border-radius:50px;text-decoration:none;font-weight:500;font-size:0.95rem;border:1px solid var(--border);transition:all 0.3s;}
-    .btn-secondary:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px);}
-    .scroll-hint{position:absolute;bottom:2rem;display:flex;flex-direction:column;align-items:center;gap:0.4rem;color:var(--muted);font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;animation:floatY 2.5s ease infinite;}
-    .scroll-hint::after{content:'';width:1px;height:40px;background:linear-gradient(to bottom,var(--muted),transparent);}
-    @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+/* ===================== AMBIENT BLOBS ===================== */
+.blobs {
+  position:fixed; inset:0; z-index:0;
+  overflow:hidden; pointer-events:none;
+}
+.blob {
+  position:absolute;
+  border-radius:50%;
+  filter:blur(100px);
+  opacity:0.35;
+  animation:blobFloat 20s ease-in-out infinite;
+}
+[data-theme="light"] .blob { opacity:0.2; }
+.blob1 { width:600px; height:600px; background:var(--c1); top:-200px; left:-100px; animation-delay:0s; }
+.blob2 { width:500px; height:500px; background:var(--c2); bottom:-100px; right:-100px; animation-delay:-7s; }
+.blob3 { width:400px; height:400px; background:var(--c3); top:40%; left:50%; animation-delay:-14s; }
+.blob4 { width:350px; height:350px; background:var(--c5); bottom:20%; left:10%; animation-delay:-3s; }
+@keyframes blobFloat {
+  0%,100% { transform:translate(0,0) scale(1); }
+  25%     { transform:translate(60px,-40px) scale(1.05); }
+  50%     { transform:translate(-40px,60px) scale(0.95); }
+  75%     { transform:translate(30px,30px) scale(1.08); }
+}
 
-    /* ====== STATS ====== */
-    .stats-bar{position:relative;z-index:1;display:flex;justify-content:center;padding:3rem 4rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--bg2);}
-    .stat-item{flex:1;max-width:200px;text-align:center;padding:1.5rem 2rem;border-right:1px solid var(--border);}
-    .stat-item:last-child{border-right:none;}
-    .stat-num{font-family:'Syne',sans-serif;font-size:2.8rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
-    .stat-label{color:var(--muted);font-size:0.78rem;margin-top:0.4rem;text-transform:uppercase;letter-spacing:0.08em;}
+/* ===================== COLOR SHIFT ANIMATION ===================== */
+@keyframes colorShift {
+  0%   { --c1:#7c3aed; --c2:#ec4899; }
+  20%  { --c1:#2563eb; --c2:#06b6d4; }
+  40%  { --c1:#059669; --c2:#d97706; }
+  60%  { --c1:#dc2626; --c2:#7c3aed; }
+  80%  { --c1:#db2777; --c2:#0891b2; }
+  100% { --c1:#7c3aed; --c2:#ec4899; }
+}
+body { animation:colorShift 20s ease-in-out infinite; }
 
-    /* ====== SECTIONS ====== */
-    .section{position:relative;z-index:1;padding:6rem 4rem;max-width:1200px;margin:0 auto;}
-    .section-label{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--accent2);font-weight:600;margin-bottom:0.8rem;}
-    .section-title{font-family:'Syne',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:3.5rem;}
+/* ===================== NOISE OVERLAY ===================== */
+body::after {
+  content:'';
+  position:fixed; inset:0; z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;
+  opacity:0.4;
+}
 
-    /* ====== FEATURES ====== */
-    .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;}
-    .feature-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem;transition:all 0.3s;position:relative;overflow:hidden;}
-    .feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;transition:opacity 0.3s;}
-    .feature-card:hover{transform:translateY(-6px);border-color:rgba(108,99,255,0.3);box-shadow:0 20px 60px rgba(0,0,0,0.3);}
-    .feature-card:hover::before{opacity:1;}
-    .feature-icon{width:48px;height:48px;background:rgba(108,99,255,0.12);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1.2rem;}
-    .feature-card h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:0.6rem;}
-    .feature-card p{color:var(--muted);font-size:0.88rem;line-height:1.7;}
+/* ===================== NAV ===================== */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1rem 3rem;
+  background:rgba(6,6,15,0.6);
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+[data-theme="light"] nav { background:rgba(248,247,255,0.7); }
+.logo {
+  font-family:'Outfit',sans-serif;
+  font-weight:900; font-size:1.5rem;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:-1px;
+}
+.nav-links { display:flex; align-items:center; gap:0.5rem; }
+.nav-links a {
+  color:var(--muted); font-size:0.85rem; font-weight:500;
+  padding:0.4rem 0.8rem; border-radius:8px;
+  transition:all 0.2s;
+}
+.nav-links a:hover { color:var(--text); background:var(--glass2); }
+.nav-cta {
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  color:#fff; border:none;
+  padding:0.5rem 1.2rem; border-radius:10px;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.85rem; font-weight:600;
+  cursor:pointer; transition:all 0.25s;
+  text-decoration:none; display:inline-block;
+}
+.nav-cta:hover { opacity:0.9; transform:translateY(-1px); box-shadow:0 6px 20px var(--glow1); }
+.theme-pill {
+  background:var(--glass2); border:1px solid var(--border);
+  color:var(--text); padding:0.4rem 0.8rem; border-radius:20px;
+  font-size:0.78rem; cursor:pointer; font-family:inherit;
+  transition:all 0.2s;
+}
+.theme-pill:hover { border-color:var(--c1); }
 
-    /* ====== HOW IT WORKS ====== */
-    .how-section{position:relative;z-index:1;padding:6rem 4rem;background:var(--bg2);border-top:1px solid var(--border);}
-    .steps-wrap{max-width:1200px;margin:0 auto;}
-    .steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;}
-    .step{text-align:center;padding:1.5rem;}
-    .step-num-wrap{width:60px;height:60px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;background:var(--bg);transition:all 0.3s;}
-    .step:hover .step-num-wrap{border-color:var(--accent);box-shadow:0 0 20px rgba(108,99,255,0.3);}
-    .step-num-wrap span{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-    .step h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:0.5rem;font-size:1rem;}
-    .step p{color:var(--muted);font-size:0.85rem;line-height:1.7;}
+/* ===================== HERO ===================== */
+.hero {
+  position:relative; z-index:2;
+  min-height:100vh;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center;
+  padding:8rem 2rem 4rem;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  background:var(--glass2);
+  border:1px solid var(--border2);
+  padding:0.4rem 1rem; border-radius:30px;
+  font-size:0.78rem; font-weight:500; color:var(--muted);
+  margin-bottom:2rem;
+  backdrop-filter:blur(12px);
+}
+.hero-badge-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--c2);
+  animation:livePulse 1.5s ease infinite;
+}
+@keyframes livePulse {
+  0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 rgba(236,72,153,0.4);}
+  50%{opacity:0.8;transform:scale(1.2);box-shadow:0 0 0 4px rgba(236,72,153,0);}
+}
+.hero-title {
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(3rem,9vw,7.5rem);
+  font-weight:900;
+  line-height:0.95;
+  letter-spacing:-3px;
+  margin-bottom:1.5rem;
+}
+.hero-title .line1 { display:block; color:var(--text); }
+.hero-title .line2 {
+  display:block;
+  background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3));
+  background-size:300% 300%;
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:gradMove 4s ease infinite;
+}
+@keyframes gradMove {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.hero-sub {
+  font-size:clamp(1rem,2vw,1.2rem);
+  color:var(--muted);
+  max-width:550px;
+  line-height:1.8;
+  margin-bottom:3rem;
+  font-weight:400;
+}
+.hero-btns { display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; margin-bottom:1rem; }
+.btn-glow {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  color:#fff; padding:0.9rem 2.2rem; border-radius:14px;
+  font-weight:700; font-size:0.95rem;
+  border:none; cursor:pointer;
+  transition:all 0.3s; position:relative; overflow:hidden;
+  box-shadow:0 0 40px var(--glow1);
+}
+.btn-glow::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+  opacity:0; transition:opacity 0.3s;
+}
+.btn-glow:hover { transform:translateY(-3px); box-shadow:0 0 60px var(--glow2); }
+.btn-glow:hover::before { opacity:1; }
+.btn-ghost {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  background:var(--glass); border:1px solid var(--border2);
+  color:var(--text); padding:0.9rem 2.2rem; border-radius:14px;
+  font-weight:600; font-size:0.95rem; cursor:pointer;
+  transition:all 0.3s;
+  backdrop-filter:blur(12px);
+}
+.btn-ghost:hover { border-color:var(--c1); color:var(--c1); transform:translateY(-3px); }
 
-    /* ====== TESTIMONIALS ====== */
-    .testimonials-section{position:relative;z-index:1;padding:6rem 4rem;max-width:1200px;margin:0 auto;}
-    .testimonials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;}
-    .testimonial-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:1.8rem;transition:all 0.3s;position:relative;}
-    .testimonial-card:hover{transform:translateY(-4px);border-color:rgba(108,99,255,0.3);}
-    .testimonial-card::before{content:'"';position:absolute;top:0.8rem;right:1.5rem;font-size:5rem;font-family:'Syne',sans-serif;color:var(--accent);opacity:0.1;line-height:1;}
-    .stars{color:#ffa000;font-size:0.85rem;margin-bottom:0.8rem;}
-    .testimonial-text{font-size:0.88rem;color:var(--muted);line-height:1.8;margin-bottom:1.2rem;font-style:italic;}
-    .testimonial-author{display:flex;align-items:center;gap:0.75rem;}
-    .author-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
-    .author-name{font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;}
-    .author-branch{font-size:0.75rem;color:var(--muted);}
+/* Floating chips */
+.hero-chips { display:flex; gap:0.75rem; flex-wrap:wrap; justify-content:center; margin-top:2rem; }
+.chip {
+  background:var(--glass);
+  border:1px solid var(--border);
+  padding:0.35rem 0.9rem; border-radius:20px;
+  font-size:0.78rem; color:var(--muted);
+  backdrop-filter:blur(10px);
+  transition:all 0.2s;
+}
+.chip:hover { border-color:var(--c3); color:var(--c3); }
 
-    /* ====== FAQ ====== */
-    .faq-section{position:relative;z-index:1;padding:6rem 4rem;background:var(--bg2);border-top:1px solid var(--border);}
-    .faq-wrap{max-width:800px;margin:0 auto;}
-    .faq-item{border:1px solid var(--border);border-radius:14px;margin-bottom:1rem;overflow:hidden;transition:border-color 0.2s;}
-    .faq-item:hover{border-color:rgba(108,99,255,0.3);}
-    .faq-question{padding:1.2rem 1.5rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:0.92rem;transition:background 0.2s;user-select:none;}
-    .faq-question:hover{background:var(--surface);}
-    .faq-icon{font-size:1.3rem;transition:transform 0.3s;color:var(--accent);flex-shrink:0;line-height:1;}
-    .faq-item.open .faq-icon{transform:rotate(45deg);}
-    .faq-answer{max-height:0;overflow:hidden;transition:max-height 0.35s ease,padding 0.3s;color:var(--muted);font-size:0.88rem;line-height:1.8;}
-    .faq-item.open .faq-answer{max-height:200px;padding:0 1.5rem 1.2rem;}
+/* Scroll hint */
+.scroll-cue {
+  position:absolute; bottom:2rem;
+  display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+  color:var(--muted); font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase;
+  animation:scueBob 2.5s ease infinite;
+}
+.scroll-cue::after { content:''; width:1px; height:44px; background:linear-gradient(to bottom,var(--muted),transparent); }
+@keyframes scueBob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
 
-    /* ====== CTA ====== */
-    .cta-section{position:relative;z-index:1;text-align:center;padding:6rem 2rem;border-top:1px solid var(--border);overflow:hidden;}
-    .cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:350px;background:radial-gradient(ellipse,rgba(108,99,255,0.12),transparent 70%);pointer-events:none;}
-    .cta-section h2{font-family:'Syne',sans-serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:800;letter-spacing:-1.5px;margin-bottom:1rem;position:relative;}
-    .cta-section p{color:var(--muted);font-size:1.05rem;margin-bottom:2.5rem;position:relative;}
+/* ===================== GLASS STATS ===================== */
+.stats-row {
+  position:relative; z-index:2;
+  display:flex; justify-content:center;
+  padding:3rem 4rem;
+  background:rgba(6,6,15,0.3);
+  backdrop-filter:blur(30px);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  gap:0;
+}
+[data-theme="light"] .stats-row { background:rgba(248,247,255,0.4); }
+.stat {
+  flex:1; max-width:200px;
+  text-align:center; padding:1.5rem 2rem;
+  border-right:1px solid var(--border);
+  transition:all 0.3s;
+}
+.stat:last-child { border-right:none; }
+.stat:hover { background:var(--glass); }
+.stat-num {
+  font-family:'Outfit',sans-serif;
+  font-size:2.8rem; font-weight:900;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.stat-lbl { color:var(--muted); font-size:0.78rem; margin-top:0.4rem; letter-spacing:0.08em; text-transform:uppercase; }
 
-    /* ====== FOOTER ====== */
-    footer{position:relative;z-index:1;padding:3rem 4rem 2rem;border-top:1px solid var(--border);}
-    .footer-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:2rem;margin-bottom:2rem;}
-    .footer-brand{max-width:260px;}
-    .footer-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.75rem;}
-    .footer-desc{color:var(--muted);font-size:0.83rem;line-height:1.7;}
-    .footer-links h4{font-family:'Syne',sans-serif;font-weight:700;font-size:0.83rem;margin-bottom:1rem;color:var(--text);}
-    .footer-links ul{list-style:none;display:flex;flex-direction:column;gap:0.5rem;}
-    .footer-links ul li a{color:var(--muted);text-decoration:none;font-size:0.83rem;transition:color 0.2s;}
-    .footer-links ul li a:hover{color:var(--accent2);}
-    .footer-bottom{text-align:center;color:var(--muted);font-size:0.78rem;padding-top:2rem;border-top:1px solid var(--border);max-width:1200px;margin:0 auto;}
-    .footer-bottom strong{color:var(--accent);}
+/* ===================== SECTIONS ===================== */
+.section {
+  position:relative; z-index:2;
+  padding:7rem 4rem;
+  max-width:1200px; margin:0 auto;
+}
+.sec-label {
+  font-size:0.72rem; text-transform:uppercase; letter-spacing:0.18em;
+  color:var(--c3); font-weight:600; margin-bottom:0.8rem;
+}
+.sec-title {
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(2rem,4.5vw,3.5rem);
+  font-weight:900; line-height:1.05;
+  letter-spacing:-1.5px; margin-bottom:4rem;
+}
+.sec-title span {
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
 
-    @media(max-width:768px){
-      nav{padding:1rem 1.2rem;}.nav-links{gap:0.8rem;font-size:0.8rem;}
-      .section,.testimonials-section,.faq-section{padding:4rem 1.2rem;}
-      .how-section{padding:4rem 1.2rem;}
-      .stats-bar{flex-wrap:wrap;padding:1.5rem;gap:0;}
-      .stat-item{flex:1 1 40%;border-right:none;border-bottom:1px solid var(--border);min-width:100px;}
-      footer{padding:2rem 1.2rem;}
-      .footer-inner{flex-direction:column;}
-    }
-  </style>
-  <link rel="stylesheet" href="mobile.css"/>
-  <link rel="manifest" href="manifest.json"/>
-  <meta name="theme-color" content="#6c63ff"/>
+/* ===================== FEATURE CARDS ===================== */
+.features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; }
+.fcard {
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:1.8rem;
+  transition:all 0.35s;
+  position:relative; overflow:hidden;
+  backdrop-filter:blur(16px);
+}
+.fcard::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));
+  opacity:0; transition:opacity 0.35s;
+}
+.fcard:hover { transform:translateY(-8px); border-color:var(--border2); box-shadow:0 24px 60px rgba(0,0,0,0.4); }
+.fcard:hover::before { opacity:1; }
+.fcard-icon {
+  width:52px; height:52px;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem; margin-bottom:1.2rem;
+  box-shadow:0 8px 25px var(--glow1);
+}
+.fcard h3 { font-family:'Outfit',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:0.5rem; }
+.fcard p { color:var(--muted); font-size:0.86rem; line-height:1.7; }
+
+/* Large feature card */
+.fcard.large { grid-column:span 2; display:flex; gap:2rem; align-items:center; }
+.fcard.large .fcard-content { flex:1; }
+.fcard.large .fcard-visual {
+  width:180px; height:140px; flex-shrink:0;
+  background:linear-gradient(135deg,rgba(124,58,237,0.2),rgba(236,72,153,0.2));
+  border-radius:16px; border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:3rem;
+}
+
+/* ===================== HOW IT WORKS ===================== */
+.how-section {
+  position:relative; z-index:2;
+  padding:7rem 4rem;
+  background:rgba(6,6,15,0.3);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+}
+[data-theme="light"] .how-section { background:rgba(248,247,255,0.4); }
+.how-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:2rem; max-width:1200px; margin:0 auto; }
+.step {
+  text-align:center; padding:2rem 1.2rem;
+  background:var(--glass); border:1px solid var(--border);
+  border-radius:20px; position:relative;
+  transition:all 0.3s; backdrop-filter:blur(10px);
+}
+.step:hover { border-color:var(--border2); transform:translateY(-5px); }
+.step-num {
+  width:56px; height:56px; border-radius:50%;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Outfit',sans-serif; font-weight:900; font-size:1.2rem;
+  color:#fff; margin:0 auto 1.2rem;
+  box-shadow:0 8px 25px var(--glow1);
+}
+.step h3 { font-family:'Outfit',sans-serif; font-weight:700; font-size:0.95rem; margin-bottom:0.5rem; }
+.step p { color:var(--muted); font-size:0.82rem; line-height:1.7; }
+
+/* ===================== TESTIMONIALS ===================== */
+.testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; }
+.tcard {
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:20px; padding:1.8rem;
+  transition:all 0.3s; position:relative;
+  backdrop-filter:blur(16px);
+}
+.tcard:hover { border-color:var(--border2); transform:translateY(-4px); }
+.tcard::before {
+  content:'"'; position:absolute; top:1rem; right:1.5rem;
+  font-size:5rem; font-family:'Outfit',sans-serif;
+  background:linear-gradient(135deg,var(--c1),var(--c2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  opacity:0.2; line-height:1;
+}
+.stars { color:#f59e0b; font-size:0.85rem; margin-bottom:0.8rem; }
+.tcard-text { font-size:0.88rem; color:var(--muted); line-height:1.8; margin-bottom:1.2rem; font-style:italic; }
+.tcard-author { display:flex; align-items:center; gap:0.75rem; }
+.tcard-ava { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+.tcard-name { font-family:'Outfit',sans-serif; font-weight:700; font-size:0.9rem; }
+.tcard-branch { font-size:0.72rem; color:var(--muted); }
+
+/* ===================== FAQ ===================== */
+.faq-wrap { max-width:780px; margin:0 auto; }
+.faq-item {
+  border:1px solid var(--border);
+  border-radius:14px; margin-bottom:0.75rem;
+  overflow:hidden; background:var(--glass);
+  backdrop-filter:blur(10px); transition:border-color 0.2s;
+}
+.faq-item:hover { border-color:var(--border2); }
+.faq-q {
+  padding:1.2rem 1.5rem; display:flex; justify-content:space-between;
+  align-items:center; cursor:pointer; font-weight:600;
+  font-size:0.92rem; user-select:none;
+}
+.faq-q:hover { background:var(--glass2); }
+.faq-icon { color:var(--c1); font-size:1.3rem; transition:transform 0.3s; flex-shrink:0; }
+.faq-item.open .faq-icon { transform:rotate(45deg); }
+.faq-a {
+  max-height:0; overflow:hidden;
+  transition:max-height 0.35s ease, padding 0.3s;
+  color:var(--muted); font-size:0.87rem; line-height:1.8;
+}
+.faq-item.open .faq-a { max-height:200px; padding:0 1.5rem 1.2rem; }
+
+/* ===================== CTA SECTION ===================== */
+.cta-wrap {
+  position:relative; z-index:2;
+  text-align:center; padding:7rem 2rem;
+  border-top:1px solid var(--border); overflow:hidden;
+}
+.cta-glow-left {
+  position:absolute; top:50%; left:20%;
+  transform:translate(-50%,-50%);
+  width:500px; height:300px;
+  background:radial-gradient(ellipse,var(--glow1),transparent 70%);
+  pointer-events:none;
+}
+.cta-glow-right {
+  position:absolute; top:50%; right:20%;
+  transform:translate(50%,-50%);
+  width:500px; height:300px;
+  background:radial-gradient(ellipse,var(--glow2),transparent 70%);
+  pointer-events:none;
+}
+.cta-title {
+  font-family:'Outfit',sans-serif;
+  font-size:clamp(2.5rem,6vw,5rem);
+  font-weight:900; letter-spacing:-2px;
+  margin-bottom:1rem; position:relative;
+}
+.cta-title span {
+  background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3));
+  background-size:300% 300%;
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  animation:gradMove 4s ease infinite;
+}
+.cta-sub { color:var(--muted); font-size:1.05rem; margin-bottom:2.5rem; position:relative; }
+
+/* ===================== FOOTER ===================== */
+footer {
+  position:relative; z-index:2;
+  padding:4rem; border-top:1px solid var(--border);
+}
+.footer-grid {
+  max-width:1200px; margin:0 auto;
+  display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr;
+  gap:3rem; margin-bottom:3rem;
+}
+.footer-brand .logo { font-size:1.4rem; margin-bottom:1rem; display:block; }
+.footer-desc { color:var(--muted); font-size:0.84rem; line-height:1.7; }
+.footer-col h4 { font-family:'Outfit',sans-serif; font-weight:700; font-size:0.85rem; margin-bottom:1rem; }
+.footer-col ul { list-style:none; display:flex; flex-direction:column; gap:0.5rem; }
+.footer-col ul li a { color:var(--muted); font-size:0.83rem; transition:color 0.2s; }
+.footer-col ul li a:hover { color:var(--c2); }
+.footer-bottom {
+  text-align:center; color:var(--muted); font-size:0.78rem;
+  padding-top:2rem; border-top:1px solid var(--border);
+  max-width:1200px; margin:0 auto;
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:900px){
+  nav { padding:0.9rem 1.5rem; }
+  .section, .how-section { padding:4rem 1.5rem; }
+  .features-grid { grid-template-columns:1fr; }
+  .fcard.large { flex-direction:column; }
+  .fcard.large .fcard-visual { width:100%; }
+  .how-steps { grid-template-columns:repeat(2,1fr); }
+  .testi-grid { grid-template-columns:1fr; }
+  .stats-row { flex-wrap:wrap; padding:2rem; }
+  .stat { flex:1 1 40%; border-right:none; border-bottom:1px solid var(--border); }
+  footer { padding:2rem 1.5rem; }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:600px){
+  .hero-title { letter-spacing:-1.5px; }
+  .how-steps { grid-template-columns:1fr; }
+  .hero-btns { flex-direction:column; align-items:stretch; }
+  .footer-grid { grid-template-columns:1fr; }
+}
+</style>
 </head>
 <body>
-  <canvas id="bgCanvas"></canvas>
-  <div class="cursor" id="cursor"></div>
-  <div class="cursor-follower" id="cursorFollower"></div>
+<div class="blobs">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+  <div class="blob blob4"></div>
+</div>
+<div class="cur" id="cur"></div>
+<div class="cur2" id="cur2"></div>
 
-  <nav>
-    <a href="index.html" class="nav-logo">NeuralPrep</a>
-    <div class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#how">How It Works</a>
-      <a href="#faq">FAQ</a>
-      <a href="dashboard.html">📈 Dashboard</a>
-      <a href="features.html">⚡ Features</a>
-      <a href="login.html">Login</a>
-      <button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
-    </div>
-  </nav>
-
-  <section class="hero">
-    <div class="hero-badge"><span></span> AI-Powered Study Intelligence</div>
-    <h1>
-      <span class="line1">Study Smarter.</span>
-      <!-- FIXED: tw-wrap has fixed height via height:1.1em — never causes layout shift -->
-      <span class="tw-wrap"><span id="twText"></span><span class="tw-cursor"></span></span>
-    </h1>
-    <p class="hero-sub">An intelligent exam preparation scheduler that analyzes your academic performance and builds a personalized, optimized study roadmap — powered by Machine Learning.</p>
-    <div class="hero-actions">
-      <a href="planner.html" class="btn-primary">⚡ Generate My Plan</a>
-      <a href="login.html" class="btn-secondary">👤 Sign In</a>
-    </div>
-    <div class="scroll-hint">Scroll</div>
-  </section>
-
-  <div class="stats-bar">
-    <div class="stat-item" data-aos="fade-up"><div class="stat-num" data-count="6" data-suffix="+">0</div><div class="stat-label">Branches Supported</div></div>
-    <div class="stat-item" data-aos="fade-up" data-aos-delay="100"><div class="stat-num" data-count="5" data-suffix="+">0</div><div class="stat-label">Languages</div></div>
-    <div class="stat-item" data-aos="fade-up" data-aos-delay="200"><div class="stat-num" data-count="8" data-suffix="+">0</div><div class="stat-label">Achievements</div></div>
-    <div class="stat-item" data-aos="fade-up" data-aos-delay="300"><div class="stat-num" data-count="100" data-suffix="%">0</div><div class="stat-label">Free to Use</div></div>
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="logo">NeuralPrep</a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="timetable.html">📅 Timetable</a>
+    <a href="dashboard.html">📈 Dashboard</a>
+    <a href="features.html">⚡ More</a>
+    <a href="login.html">Login</a>
+    <button class="theme-pill" onclick="toggleTheme()">🌓</button>
+    <a href="planner.html" class="nav-cta">Get Started →</a>
   </div>
+</nav>
 
-  <section class="section" id="features">
-    <p class="section-label" data-aos="fade-up">What makes NeuralPrep different</p>
-    <h2 class="section-title" data-aos="fade-up">Built for every student,<br/>every branch.</h2>
-    <div class="features-grid">
-      <div class="feature-card" data-aos="fade-up"><div class="feature-icon">🧠</div><h3>ML-Powered Predictions</h3><p>Linear Regression model trained on real academic data predicts your expected scores with high accuracy.</p></div>
-      <div class="feature-card" data-aos="fade-up" data-aos-delay="80"><div class="feature-icon">🌍</div><h3>Multi-Language Support</h3><p>Use NeuralPrep in Telugu, Hindi, Tamil, Kannada, Malayalam or English — your language, your comfort.</p></div>
-      <div class="feature-card" data-aos="fade-up" data-aos-delay="160"><div class="feature-icon">🏆</div><h3>Badges & Achievements</h3><p>Earn performance badges like Top Performer, All Clear, and Excellence based on your predicted scores.</p></div>
-      <div class="feature-card" data-aos="fade-up" data-aos-delay="240"><div class="feature-icon">📝</div><h3>Quick Notes Per Subject</h3><p>Jot down important notes for each subject inside the planner. Auto-saved during your session.</p></div>
-      <div class="feature-card" data-aos="fade-up" data-aos-delay="320"><div class="feature-icon">🔔</div><h3>Study Reminders</h3><p>Set browser push notifications to remind you when it's time to study. Never miss a session again.</p></div>
-      <div class="feature-card" data-aos="fade-up" data-aos-delay="400"><div class="feature-icon">📅</div><h3>Exam Countdown Timer</h3><p>Enter your exam date and see a live countdown — stay motivated and aware of time remaining.</p></div>
-      <div class="feature-card" data-aos="fade-up" data-aos-delay="480"><div class="feature-icon">✨</div><h3>AI Topic Suggestions</h3><p>Gemini AI automatically suggests important topics for any subject you add. Edit freely.</p></div>
-      <div class="feature-card" data-aos="fade-up" data-aos-delay="560"><div class="feature-icon">📊</div><h3>Progress Dashboard</h3><p>Radar charts, subject breakdown, badge collection and notes summary all in one dashboard.</p></div>
-      <div class="feature-card" data-aos="fade-up" data-aos-delay="640"><div class="feature-icon">📄</div><h3>PDF Export</h3><p>Download your complete personalized study roadmap as a clean PDF to study offline anytime.</p></div>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span>
+    AI-Powered Exam Intelligence — Now Live
+  </div>
+  <h1 class="hero-title">
+    <span class="line1">Study Smarter.</span>
+    <span class="line2" id="heroLine2">Score Higher.</span>
+  </h1>
+  <p class="hero-sub">
+    The only exam prep tool that uses Machine Learning to predict your scores and automatically builds a personalized study roadmap — tailored to your weaknesses.
+  </p>
+  <div class="hero-btns">
+    <a href="planner.html" class="btn-glow">⚡ Generate My Study Plan</a>
+    <a href="login.html" class="btn-ghost">👤 Sign In</a>
+  </div>
+  <div class="hero-chips">
+    <span class="chip">🧠 ML Predictions</span>
+    <span class="chip">🌍 5 Languages</span>
+    <span class="chip">📅 Smart Timetable</span>
+    <span class="chip">🏆 Leaderboard</span>
+    <span class="chip">🤖 AI Chatbot</span>
+    <span class="chip">📲 Install as App</span>
+    <span class="chip">100% Free</span>
+  </div>
+  <div class="scroll-cue">Scroll</div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat"><div class="stat-num" data-target="6">0</div><div class="stat-lbl">Branches</div></div>
+  <div class="stat"><div class="stat-num" data-target="5">0</div><div class="stat-lbl">Languages</div></div>
+  <div class="stat"><div class="stat-num" data-target="9">0</div><div class="stat-lbl">Extra Features</div></div>
+  <div class="stat"><div class="stat-num" data-target="100">0</div><div class="stat-lbl">% Free</div></div>
+</div>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <p class="sec-label">What makes us different</p>
+  <h2 class="sec-title">Built for every student,<br/><span>every branch.</span></h2>
+  <div class="features-grid">
+    <div class="fcard large">
+      <div class="fcard-content">
+        <div class="fcard-icon">🧠</div>
+        <h3>ML-Powered Score Prediction</h3>
+        <p>Linear Regression model trained on real academic data. Enter your marks → get predicted scores in under 100ms. Covers Mid Exam (30 marks) and Semester (100 marks) modes.</p>
+      </div>
+      <div class="fcard-visual">⚡</div>
     </div>
-  </section>
-
-  <section class="how-section" id="how">
-    <div class="steps-wrap">
-      <p class="section-label" data-aos="fade-up">Simple 4-step process</p>
-      <h2 class="section-title" data-aos="fade-up">How NeuralPrep works</h2>
-      <div class="steps-grid">
-        <div class="step" data-aos="fade-up"><div class="step-num-wrap"><span>01</span></div><h3>Choose Your Branch</h3><p>Select from 6 branches. Subjects auto-load as presets that you can customize freely.</p></div>
-        <div class="step" data-aos="fade-up" data-aos-delay="100"><div class="step-num-wrap"><span>02</span></div><h3>Enter Your Marks</h3><p>Use sliders to input written, assignment and attendance scores for each subject.</p></div>
-        <div class="step" data-aos="fade-up" data-aos-delay="200"><div class="step-num-wrap"><span>03</span></div><h3>AI Predicts & Plans</h3><p>ML model predicts scores. AI suggests topics. Smart time allocation builds your roadmap.</p></div>
-        <div class="step" data-aos="fade-up" data-aos-delay="300"><div class="step-num-wrap"><span>04</span></div><h3>Study & Achieve</h3><p>Follow your roadmap, earn badges, track progress on dashboard, download as PDF.</p></div>
-      </div>
+    <div class="fcard">
+      <div class="fcard-icon">📅</div>
+      <h3>Smart Timetable Maker</h3>
+      <p>Auto-generates weekly, daily or exam-deadline timetables based on your predicted performance. Weak subjects get more time automatically.</p>
     </div>
-  </section>
-
-  <section class="testimonials-section">
-    <p class="section-label" data-aos="fade-up">What students say</p>
-    <h2 class="section-title" data-aos="fade-up">Loved by students<br/>across branches.</h2>
-    <div class="testimonials-grid">
-      <div class="testimonial-card" data-aos="fade-up">
-        <div class="stars">★★★★★</div>
-        <p class="testimonial-text">NeuralPrep predicted my Maths score very accurately! The AI topic suggestions saved me hours of research. I scored way better than expected.</p>
-        <div class="testimonial-author"><div class="author-avatar" style="background:rgba(108,99,255,0.15)">🎓</div><div><div class="author-name">Ravi Kumar</div><div class="author-branch">CSE — 3rd Year</div></div></div>
-      </div>
-      <div class="testimonial-card" data-aos="fade-up" data-aos-delay="120">
-        <div class="stars">★★★★★</div>
-        <p class="testimonial-text">The multilanguage feature is amazing! I switched to Telugu and it felt so natural. The exam countdown kept me focused every single day.</p>
-        <div class="testimonial-author"><div class="author-avatar" style="background:rgba(0,217,192,0.15)">📡</div><div><div class="author-name">Priya Lakshmi</div><div class="author-branch">ECE — 2nd Year</div></div></div>
-      </div>
-      <div class="testimonial-card" data-aos="fade-up" data-aos-delay="240">
-        <div class="stars">★★★★★</div>
-        <p class="testimonial-text">As a Mechanical student I was worried it wouldn't have my subjects. The hybrid branch system is perfect — I customized everything easily!</p>
-        <div class="testimonial-author"><div class="author-avatar" style="background:rgba(255,107,107,0.15)">⚙️</div><div><div class="author-name">Arjun Reddy</div><div class="author-branch">Mechanical — 4th Year</div></div></div>
-      </div>
+    <div class="fcard">
+      <div class="fcard-icon">✨</div>
+      <h3>AI Topic Suggestions</h3>
+      <p>Google Gemini AI suggests the 5 most important exam topics for any subject you add. Edit, add or remove freely.</p>
     </div>
-  </section>
-
-  <section class="faq-section" id="faq">
-    <div class="faq-wrap">
-      <p class="section-label" data-aos="fade-up">Got questions?</p>
-      <h2 class="section-title" data-aos="fade-up">Frequently Asked<br/>Questions</h2>
-      <div class="faq-item" data-aos="fade-up">
-        <div class="faq-question" onclick="toggleFaq(this)">Is NeuralPrep completely free?<span class="faq-icon">+</span></div>
-        <div class="faq-answer">Yes! NeuralPrep is 100% free. No signup required for guest access. All features including AI topic suggestions, PDF export and dashboard are completely free.</div>
-      </div>
-      <div class="faq-item" data-aos="fade-up">
-        <div class="faq-question" onclick="toggleFaq(this)">How accurate are the score predictions?<span class="faq-icon">+</span></div>
-        <div class="faq-answer">Our Linear Regression model is trained on real academic datasets. It provides reliable estimates based on your mid/assignment/attendance scores. Actual results may vary based on final study effort.</div>
-      </div>
-      <div class="faq-item" data-aos="fade-up">
-        <div class="faq-question" onclick="toggleFaq(this)">Which branches are supported?<span class="faq-icon">+</span></div>
-        <div class="faq-answer">CSE/IT, ECE/EEE, Mechanical, Civil, MBA/MCA and Custom. The Custom option lets any student from any branch add their own subjects freely with AI topic suggestions.</div>
-      </div>
-      <div class="faq-item" data-aos="fade-up">
-        <div class="faq-question" onclick="toggleFaq(this)">How does the AI topic suggestion work?<span class="faq-icon">+</span></div>
-        <div class="faq-answer">When you click "AI Suggest" on any subject, our backend calls the Google Gemini API which generates the 5 most important exam topics for that subject. You can edit, add or remove suggestions.</div>
-      </div>
-      <div class="faq-item" data-aos="fade-up">
-        <div class="faq-question" onclick="toggleFaq(this)">How do study reminders work?<span class="faq-icon">+</span></div>
-        <div class="faq-answer">Study reminders use your browser's built-in notification system. In the planner, click "Set Reminder", allow notifications when prompted by your browser, set your time and message. The reminder fires at your chosen time even when the tab is in background.</div>
-      </div>
-      <div class="faq-item" data-aos="fade-up">
-        <div class="faq-question" onclick="toggleFaq(this)">Is my data saved permanently?<span class="faq-icon">+</span></div>
-        <div class="faq-answer">NeuralPrep uses browser session storage — your data is available during your current browser session. We don't store personal data on servers unless you create an account. You can download your plan as PDF to save it permanently.</div>
-      </div>
+    <div class="fcard">
+      <div class="fcard-icon">🤖</div>
+      <h3>AI Study Chatbot</h3>
+      <p>Ask doubts about Laplace, SQL, Newton's Laws — Gemini explains in detail. Full conversation history and offline fallback.</p>
     </div>
-  </section>
-
-  <section class="cta-section">
-    <div class="cta-glow"></div>
-    <h2 data-aos="fade-up">Ready to ace your exams?</h2>
-    <p data-aos="fade-up">Start your personalized study plan in under 2 minutes. No signup needed.</p>
-    <a href="planner.html" class="btn-primary" data-aos="fade-up" style="font-size:1.05rem;padding:1rem 2.8rem;">⚡ Start For Free</a>
-  </section>
-
-  <footer>
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <div class="footer-logo">NeuralPrep</div>
-        <p class="footer-desc">An AI-powered smart exam preparation scheduler built with Machine Learning, Node.js and Google Gemini AI. Free for all students.</p>
-      </div>
-      <div class="footer-links">
-        <h4>Pages</h4>
-        <ul>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="planner.html">Planner</a></li>
-          <li><a href="results.html">Results</a></li>
-          <li><a href="dashboard.html">Dashboard</a></li>
-          <li><a href="login.html">Login</a></li>
-        </ul>
-      </div>
-      <div class="footer-links">
-        <h4>Features</h4>
-        <ul>
-          <li><a href="planner.html">ML Predictions</a></li>
-          <li><a href="planner.html">AI Topic Suggest</a></li>
-          <li><a href="dashboard.html">Badges & Awards</a></li>
-          <li><a href="planner.html">Multi-Language</a></li>
-          <li><a href="results.html">PDF Export</a></li>
-        </ul>
-      </div>
-      <div class="footer-links">
-        <h4>Tech Stack</h4>
-        <ul>
-          <li><a href="#">Node.js + Express</a></li>
-          <li><a href="#">Python + scikit-learn</a></li>
-          <li><a href="#">Google Gemini API</a></li>
-          <li><a href="#">Chart.js</a></li>
-          <li><a href="#">jsPDF</a></li>
-        </ul>
+    <div class="fcard">
+      <div class="fcard-icon">🌍</div>
+      <h3>Multi-Language UI</h3>
+      <p>Switch the entire interface to Telugu, Hindi, Tamil, Kannada or Malayalam. Your language, your comfort.</p>
+    </div>
+    <div class="fcard large">
+      <div class="fcard-visual">🏆</div>
+      <div class="fcard-content">
+        <div class="fcard-icon">🏆</div>
+        <h3>Real-Time Group Leaderboard</h3>
+        <p>Create a study group, share your 6-digit code with friends. When they join, everyone's predicted scores appear on a live leaderboard that auto-refreshes every 15 seconds.</p>
       </div>
     </div>
-    <div class="footer-bottom">
-      Built with ❤️ using <strong>Node.js</strong>, <strong>Machine Learning</strong> &amp; <strong>Gemini AI</strong> &nbsp;|&nbsp; NeuralPrep © 2026 &nbsp;|&nbsp; 100% Free
+    <div class="fcard">
+      <div class="fcard-icon">⏱️</div>
+      <h3>Pomodoro Focus Timer</h3>
+      <p>Built-in 25/5/15 minute Pomodoro timer with session logs, subject tracking and circular progress ring.</p>
     </div>
-  </footer>
+    <div class="fcard">
+      <div class="fcard-icon">❤️</div>
+      <h3>Mental Health Tracker</h3>
+      <p>Daily stress check-in with 7-day wellbeing history and personalized tips based on your stress level.</p>
+    </div>
+    <div class="fcard">
+      <div class="fcard-icon">📲</div>
+      <h3>Install as Mobile App</h3>
+      <p>Full PWA support. Install on your phone's home screen — works offline, loads instantly, no app store needed.</p>
+    </div>
+  </div>
+</section>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-  <script>
-    AOS.init({duration:700,easing:'ease-out-cubic',once:true});
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div style="max-width:1200px;margin:0 auto">
+    <p class="sec-label">Simple process</p>
+    <h2 class="sec-title">How NeuralPrep works</h2>
+    <div class="how-steps">
+      <div class="step"><div class="step-num">01</div><h3>Choose Your Branch</h3><p>Select from 6 branches. Subjects auto-load as presets you can freely customize.</p></div>
+      <div class="step"><div class="step-num">02</div><h3>Enter Your Marks</h3><p>Use sliders to input written, assignment and attendance scores for each subject.</p></div>
+      <div class="step"><div class="step-num">03</div><h3>AI Predicts & Plans</h3><p>ML predicts scores instantly. AI suggests topics. Smart time allocation builds your roadmap.</p></div>
+      <div class="step"><div class="step-num">04</div><h3>Study & Achieve</h3><p>Follow roadmap, generate timetable, earn badges, compare with friends, download PDF.</p></div>
+    </div>
+  </div>
+</section>
 
-    // Theme
-    function toggleTheme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';localStorage.setItem('theme',h.dataset.theme);}
-    const saved=localStorage.getItem('theme');if(saved)document.documentElement.dataset.theme=saved;
+<!-- TESTIMONIALS -->
+<section class="section">
+  <p class="sec-label">What students say</p>
+  <h2 class="sec-title">Loved by students<br/><span>across India.</span></h2>
+  <div class="testi-grid">
+    <div class="tcard"><div class="stars">★★★★★</div><p class="tcard-text">NeuralPrep predicted my Maths score perfectly! The AI topic suggestions saved me hours of research. Scored way better than expected.</p><div class="tcard-author"><div class="tcard-ava" style="background:rgba(124,58,237,0.15)">🎓</div><div><div class="tcard-name">Ravi Kumar</div><div class="tcard-branch">CSE — 3rd Year</div></div></div></div>
+    <div class="tcard"><div class="stars">★★★★★</div><p class="tcard-text">The Telugu language support is amazing! The exam countdown and study timetable kept me on track every single day.</p><div class="tcard-author"><div class="tcard-ava" style="background:rgba(236,72,153,0.15)">📡</div><div><div class="tcard-name">Priya Lakshmi</div><div class="tcard-branch">ECE — 2nd Year</div></div></div></div>
+    <div class="tcard"><div class="stars">★★★★★</div><p class="tcard-text">The leaderboard feature is incredible! Me and my friends compete on scores daily. Makes exam prep actually fun!</p><div class="tcard-author"><div class="tcard-ava" style="background:rgba(6,182,212,0.15)">⚙️</div><div><div class="tcard-name">Arjun Reddy</div><div class="tcard-branch">Mechanical — 4th Year</div></div></div></div>
+  </div>
+</section>
 
-    // Cursor
-    const cursor=document.getElementById('cursor'),follower=document.getElementById('cursorFollower');
-    let mx=0,my=0,fx=0,fy=0;
-    document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.transform=`translate(${mx-6}px,${my-6}px)`;});
-    function af(){fx+=(mx-fx)*0.1;fy+=(my-fy)*0.1;follower.style.transform=`translate(${fx-18}px,${fy-18}px)`;requestAnimationFrame(af);}af();
-    document.querySelectorAll('a,button').forEach(el=>{
-      el.addEventListener('mouseenter',()=>{follower.style.width='55px';follower.style.height='55px';follower.style.borderColor='var(--accent2)';});
-      el.addEventListener('mouseleave',()=>{follower.style.width='36px';follower.style.height='36px';follower.style.borderColor='var(--accent)';});
-    });
+<!-- FAQ -->
+<section class="section" style="padding-top:0">
+  <p class="sec-label">Got questions?</p>
+  <h2 class="sec-title">Frequently Asked<br/><span>Questions</span></h2>
+  <div class="faq-wrap">
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is NeuralPrep completely free?<span class="faq-icon">+</span></div><div class="faq-a">Yes! 100% free. No signup required for guest access. All features — AI topics, PDF export, timetable, chatbot, leaderboard — are completely free forever.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How accurate are the score predictions?<span class="faq-icon">+</span></div><div class="faq-a">Our Linear Regression model is trained on real academic datasets. It provides reliable estimates based on your mid/assignment/attendance scores. Predictions improve with accurate input data.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Which branches are supported?<span class="faq-icon">+</span></div><div class="faq-a">CSE/IT, ECE/EEE, Mechanical, Civil, MBA/MCA, and Custom. The Custom option lets any student from any branch add their own subjects with AI topic suggestions.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How does the Smart Timetable work?<span class="faq-icon">+</span></div><div class="faq-a">The timetable auto-generates based on your predicted scores — weak subjects get more study sessions, strong ones get fewer. You can switch between Daily, Weekly or Exam-Deadline views and export as PDF.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I use it on my phone?<span class="faq-icon">+</span></div><div class="faq-a">Yes! NeuralPrep is fully mobile-responsive and installable as a PWA. On Android: Chrome menu → Add to Home Screen. On iPhone: Safari Share → Add to Home Screen. Works offline too!</div></div>
+  </div>
+</section>
 
-    // Particles
-    const canvas=document.getElementById('bgCanvas'),ctx=canvas.getContext('2d');
-    function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}resize();window.addEventListener('resize',resize);
-    const particles=[];
-    for(let i=0;i<70;i++)particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-0.5)*0.35,vy:(Math.random()-0.5)*0.35,r:Math.random()*1.4+0.4,a:Math.random()*0.4+0.1});
-    function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);particles.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(108,99,255,${p.a})`;ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>canvas.width)p.vx*=-1;if(p.y<0||p.y>canvas.height)p.vy*=-1;});for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<130){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(108,99,255,${0.1*(1-d/130)})`;ctx.stroke();}}requestAnimationFrame(draw);}draw();
+<!-- CTA -->
+<section class="cta-wrap">
+  <div class="cta-glow-left"></div>
+  <div class="cta-glow-right"></div>
+  <h2 class="cta-title">Ready to <span>ace</span><br/>your exams?</h2>
+  <p class="cta-sub">Start your personalized study plan in under 2 minutes. No signup needed.</p>
+  <a href="planner.html" class="btn-glow" style="font-size:1.05rem;padding:1rem 2.8rem">⚡ Start For Free</a>
+</section>
 
-    // Stat counters
-    document.querySelectorAll('.stat-num').forEach(el=>{
-      const target=+el.dataset.count, suffix=el.dataset.suffix||'+';
-      let c=0;const step=target/60;
-      const ti=setInterval(()=>{c=Math.min(c+step,target);el.textContent=Math.round(c)+suffix;if(c>=target)clearInterval(ti);},22);
-    });
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="logo">NeuralPrep</a>
+      <p class="footer-desc">An AI-powered smart exam preparation scheduler built with Machine Learning, Node.js and Google Gemini AI. Free for all students.</p>
+    </div>
+    <div class="footer-col"><h4>Pages</h4><ul><li><a href="planner.html">Planner</a></li><li><a href="results.html">Results</a></li><li><a href="dashboard.html">Dashboard</a></li><li><a href="timetable.html">Timetable</a></li><li><a href="features.html">Extra Features</a></li><li><a href="login.html">Login</a></li></ul></div>
+    <div class="footer-col"><h4>Features</h4><ul><li><a href="planner.html">ML Predictions</a></li><li><a href="planner.html">AI Topics</a></li><li><a href="timetable.html">Smart Timetable</a></li><li><a href="features.html">AI Chatbot</a></li><li><a href="features.html">Leaderboard</a></li><li><a href="features.html">PWA Install</a></li></ul></div>
+    <div class="footer-col"><h4>Tech Stack</h4><ul><li><a href="#">Node.js + Express</a></li><li><a href="#">Python + scikit-learn</a></li><li><a href="#">Google Gemini AI</a></li><li><a href="#">Chart.js</a></li><li><a href="#">jsPDF + html2canvas</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">Built with ❤️ using <strong style="color:var(--c1)">Node.js</strong>, <strong style="color:var(--c2)">Machine Learning</strong> &amp; <strong style="color:var(--c3)">Gemini AI</strong> &nbsp;|&nbsp; NeuralPrep © 2026 &nbsp;|&nbsp; 100% Free</div>
+</footer>
 
-    // ===== TYPEWRITER FIX =====
-    // Uses same-length words to minimise width change.
-    // Container has height:1.1em so height never changes = NO layout shift.
-    const words=["Score Higher.","Beat The Exam.","Ace Every Test.","Own Your Results."];
-    let wi=0,ci=0,deleting=false;
-    const twEl=document.getElementById('twText');
+<script>
+'use strict';
+// Theme
+function toggleTheme(){const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';localStorage.setItem('theme',h.dataset.theme);}
+(()=>{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();
 
-    function typewrite(){
-      const word=words[wi];
-      if(!deleting){
-        twEl.textContent=word.substring(0,ci+1);
-        ci++;
-        if(ci===word.length){deleting=true;setTimeout(typewrite,2200);return;}
-      } else {
-        twEl.textContent=word.substring(0,ci-1);
-        ci--;
-        if(ci===0){deleting=false;wi=(wi+1)%words.length;}
-      }
-      setTimeout(typewrite,deleting?50:90);
-    }
-    typewrite();
+// Cursor
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function animCursor(){cx+=(mx-cx)*0.12;cy+=(my-cy)*0.12;cur2.style.left=cx+'px';cur2.style.top=cy+'px';requestAnimationFrame(animCursor);}
+animCursor();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';cur2.style.width='60px';cur2.style.height='60px';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';cur2.style.width='44px';cur2.style.height='44px';});
+});
 
-    // FAQ accordion
-    function toggleFaq(el){
-      const item=el.parentElement;
-      const isOpen=item.classList.contains('open');
-      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
-      if(!isOpen)item.classList.add('open');
-    }
-  </script>
+// Typewriter
+const words=['Score Higher.','Beat The Exam.','Ace Every Test.','Own Your Results.','Lead The Board.'];
+let wi=0,ci=0,del=false;
+const el=document.getElementById('heroLine2');
+function tw(){
+  const w=words[wi];
+  if(!del){el.textContent=w.substring(0,ci+1);ci++;if(ci===w.length){del=true;setTimeout(tw,2200);return;}}
+  else{el.textContent=w.substring(0,ci-1);ci--;if(ci===0){del=false;wi=(wi+1)%words.length;}}
+  setTimeout(tw,del?50:90);
+}
+tw();
 
-  <script>
-    if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('/sw.js').catch(()=>{});
-    }
-  </script>
+// Stat counters
+const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('[data-target]').forEach(el=>{const t=+el.dataset.target;let c=0;const step=t/50;const ti=setInterval(()=>{c=Math.min(c+step,t);el.textContent=Math.round(c)+(t===100?'%':'+');if(c>=t)clearInterval(ti);},20);});io.disconnect();}});},{threshold:0.3});
+io.observe(document.querySelector('.stats-row'));
+
+// FAQ
+function toggleFaq(el){const item=el.parentElement;const open=item.classList.contains('open');document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));if(!open)item.classList.add('open');}
+
+// Service Worker
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
 </body>
 </html>
